@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { readTheme, setTheme, type Theme, type ThemeOptions } from '../theme.js'
 
 export interface ThemeSelectProps extends ThemeOptions {
@@ -13,7 +13,7 @@ export interface ThemeSelectProps extends ThemeOptions {
 const OPTION_LABELS: Record<Theme, string> = { auto: '自動', light: '淺色', dark: '深色' }
 
 /** 配色切換（自動／淺色／深色）。外觀吃 tokens，展開的原生選單由 color-scheme 跟著變。 */
-export function ThemeSelect({ label = '配色', optionLabels = OPTION_LABELS, className, onChange, ...options }: ThemeSelectProps) {
+export function ThemeSelect({ label = '配色', optionLabels = OPTION_LABELS, className, onChange, ...options }: ThemeSelectProps): ReactElement {
   const [theme, setCurrent] = useState<Theme>(readTheme)
   return (
     <select

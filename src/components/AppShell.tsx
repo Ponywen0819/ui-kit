@@ -1,4 +1,4 @@
-import type { ErrorInfo, MouseEvent, ReactNode } from 'react'
+import type { ErrorInfo, MouseEvent, ReactElement, ReactNode } from 'react'
 import { ContentIdContext, CONTENT_ID, type AppLayout } from './content.js'
 import { PageErrorBoundary, type PageErrorLabels } from './PageErrorBoundary.js'
 import { ThemeSelect } from './ThemeSelect.js'
@@ -23,6 +23,8 @@ export interface AppShellProps {
   skipLinkLabel?: string
   errorLabels?: Partial<PageErrorLabels>
   onError?: (error: unknown, info: ErrorInfo) => void
+  /** 加在最外層 .ui-app 上 */
+  className?: string
   children: ReactNode
 }
 
@@ -42,8 +44,9 @@ export function AppShell({
   skipLinkLabel = '跳到主要內容',
   errorLabels,
   onError,
+  className,
   children,
-}: AppShellProps) {
+}: AppShellProps): ReactElement {
   const single = layout === 'single'
   const endNode = end === undefined ? <ThemeSelect /> : end
   // 不改網址，只移焦點：鍵盤使用者跳過頁首（兩欄版面還有一長串目錄）直接到內文
@@ -55,7 +58,7 @@ export function AppShell({
   }
   return (
     <ContentIdContext.Provider value={contentId}>
-      <div className="ui-app" data-layout={layout}>
+      <div className={className ? `ui-app ${className}` : 'ui-app'} data-layout={layout}>
         <a className="ui-skip-link" href={`#${contentId}`} onClick={skip}>
           {skipLinkLabel}
         </a>

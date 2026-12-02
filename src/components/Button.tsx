@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import { forwardRef, type ButtonHTMLAttributes } from 'react'
 
 export type ButtonVariant = 'default' | 'primary' | 'danger'
 
@@ -12,7 +12,10 @@ export function buttonClass(variant: ButtonVariant = 'default', extra?: string):
 }
 
 /** 預設 type="button"：放在 form 裡也不會意外送出。 */
-export function Button({ variant = 'default', className, type = 'button', ...rest }: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'default', className, type = 'button', ...rest },
+  ref,
+) {
   // oxlint-disable-next-line react/button-has-type -- type 由 props 給，預設 button
-  return <button type={type} className={buttonClass(variant, className)} {...rest} />
-}
+  return <button ref={ref} type={type} className={buttonClass(variant, className)} {...rest} />
+})

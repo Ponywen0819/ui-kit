@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ErrorInfo, type ReactElement, type ReactNode } from 'react'
 import { Button } from './Button.js'
 import { Notice } from './Notice.js'
 import { ReaderShell } from './ReaderShell.js'
@@ -35,7 +35,7 @@ export interface PageErrorBoundaryProps {
   onError?: (error: unknown, info: ErrorInfo) => void
 }
 
-function Failed({ error, labels }: { error: unknown; labels: PageErrorLabels }) {
+function Failed({ error, labels }: { error: unknown; labels: PageErrorLabels }): ReactElement {
   const stale = isChunkError(error)
   return (
     <>
@@ -56,16 +56,16 @@ function Failed({ error, labels }: { error: unknown; labels: PageErrorLabels }) 
 export class PageErrorBoundary extends Component<PageErrorBoundaryProps, { error: unknown }> {
   state: { error: unknown } = { error: null }
 
-  static getDerivedStateFromError(error: unknown) {
+  static getDerivedStateFromError(error: unknown): { error: unknown } {
     return { error }
   }
 
-  componentDidCatch(error: unknown, info: ErrorInfo) {
+  componentDidCatch(error: unknown, info: ErrorInfo): void {
     if (this.props.onError) this.props.onError(error, info)
     else console.error(error, info.componentStack)
   }
 
-  render() {
+  render(): ReactNode {
     if (this.state.error == null) return this.props.children
     const failed = <Failed error={this.state.error} labels={{ ...PAGE_ERROR_LABELS, ...this.props.labels }} />
     return this.props.reader ? <ReaderShell>{failed}</ReaderShell> : failed

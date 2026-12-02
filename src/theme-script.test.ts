@@ -71,3 +71,9 @@ describe('JS 常數與 tokens.css 一致', () => {
     expect(css).toContain(`${name}: light-dark(${colors.light}, ${colors.dark});`)
   })
 })
+
+describe('themeInitScript 的輸出', () => {
+  it('值裡的 < 被跳脫：貼成行內 <script> 也不會被 </script> 提早結束', () => {
+    expect(themeInitScript({ storageKey: '</script><b>' })).not.toContain('</script>')
+  })
+})

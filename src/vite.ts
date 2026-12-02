@@ -16,7 +16,8 @@ export interface ThemeInitOptions extends ThemeScriptOptions {
  * theme-color、最後面插入 <script src>。用外部檔而不是行內 script，CSP 不用放寬。
  */
 export function themeInit(options: ThemeInitOptions = {}): Plugin {
-  const fileName = options.fileName ?? 'theme-init.js'
+  // 開頭的 / 拿掉：emitFile 不收絕對路徑，網址也已經由 base 帶上斜線
+  const fileName = (options.fileName ?? 'theme-init.js').replace(/^\/+/, '')
   const code = themeInitScript(options)
   const bar = options.barColors ?? BAR_COLORS
   let base = '/'

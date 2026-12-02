@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useRef, useState } from 'react'
+import { createRef, useRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from './AppShell'
 import { Banner } from './Banner'
@@ -200,6 +200,21 @@ describe('小元件', () => {
   })
 })
 
+/**
+ * 點一下，回報元件有沒有 preventDefault。看完之後由 document 攔下預設動作：jsdom 真的會跳到 #hash，
+ * 而且是排在之後才發生，會污染下一個測試開頁時的 hash。
+ */
+function clickUnprevented(el: Element, init: MouseEventInit): boolean {
+  let prevented = true
+  const check = (e: Event) => {
+    prevented = e.defaultPrevented
+    e.preventDefault()
+  }
+  document.addEventListener('click', check, { once: true })
+  fireEvent.click(el, init)
+  return !prevented
+}
+
 const GROUPS: TocGroup[] = [
   { label: '第一組', items: [{ id: 'a', label: 'A 段' }, { id: 'b', label: 'B 段', meta: '3 份' }] },
   { items: [{ id: 'c', label: 'C 段' }] },
@@ -253,7 +268,7 @@ describe('目錄與 useSectionNav', () => {
   it('帶修飾鍵（新分頁開）照舊，不攔', () => {
     render(<Reader />)
     const link = screen.getByRole('navigation', { name: '目錄' }).querySelectorAll('a')[2]!
-    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true) // 沒有 preventDefault
+    expect(clickUnprevented(link, { ctrlKey: true })).toBe(true)
     expect(window.location.hash).toBe('')
   })
 
@@ -272,5 +287,76 @@ describe('目錄與 useSectionNav', () => {
     render(<Reader />)
     const links = screen.getByRole('navigation', { name: '目錄' }).querySelectorAll('a')
     expect(links[2]).toHaveAttribute('aria-current', 'true')
+  })
+})
+
+describe('稽核後補的行為', () => {
+  it('Banner：條件式的內容全都不成立也算空的（不是 live 就不畫）', () => {
+    const offline = false
+    const expiring = false
+    const { container } = render(
+      <Banner>
+        {offline && '離線'}
+        {expiring && '快到期'}
+      </Banner>,
+    )
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('Notice documentTitle={false} 不動分頁標題', () => {
+    document.title = '原本的'
+    render(<Notice title="別的" documentTitle={false} />)
+    expect(document.title).toBe('原本的')
+    expect(screen.getByRole('heading', { name: '別的' })).toBeInTheDocument()
+  })
+
+  it('Button 轉交 ref；AppShell 與 ReaderShell 收 className', () => {
+    const ref = createRef<HTMLButtonElement>()
+    const { container } = render(
+      <AppShell className="mine" layout="reader" end={null}>
+        <ReaderShell className="wide">
+          <Button ref={ref}>按</Button>
+        </ReaderShell>
+      </AppShell>,
+    )
+    expect(ref.current).toBe(screen.getByRole('button', { name: '按' }))
+    expect(container.querySelector('.ui-app')).toHaveClass('mine')
+    expect(container.querySelector('.ui-reader')).toHaveClass('wide')
+  })
+
+  it('手機目錄：帶修飾鍵（新分頁開）不攔、目錄不收', () => {
+    render(<Reader />)
+    const details = document.querySelector('details')!
+    details.open = true
+    const mobile = screen.getByRole('navigation', { name: '目錄（窄螢幕）', hidden: true })
+    expect(clickUnprevented(mobile.querySelectorAll('a')[1]!, { metaKey: true })).toBe(true)
+    expect(details.open).toBe(true)
+    expect(window.location.hash).toBe('')
+  })
+
+  it('scroll-spy：開頭越過視窗上方 30% 的最後一段是目前項；捲到底時是最後一段', async () => {
+    const tops: Record<string, number> = { a: -400, b: 100, c: 600 } // 768 * 0.3 ≈ 230
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { top: tops[this.dataset.unit ?? ''] ?? 0, bottom: 0 } as DOMRect
+    })
+    const html = document.documentElement
+    Object.defineProperty(html, 'scrollHeight', { configurable: true, value: 5000 })
+    try {
+      render(<Reader />)
+      const current = () => screen.getByRole('navigation', { name: '目錄' }).querySelector('[aria-current="true"]')
+      await act(async () => {
+        window.dispatchEvent(new Event('scroll'))
+        await new Promise((r) => requestAnimationFrame(r))
+      })
+      expect(current()).toHaveTextContent('B 段')
+      Object.defineProperty(html, 'scrollHeight', { configurable: true, value: window.innerHeight })
+      await act(async () => {
+        window.dispatchEvent(new Event('scroll'))
+        await new Promise((r) => requestAnimationFrame(r))
+      })
+      expect(current()).toHaveTextContent('C 段')
+    } finally {
+      delete (html as { scrollHeight?: number }).scrollHeight
+    }
   })
 })

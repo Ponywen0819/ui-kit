@@ -40,8 +40,3 @@ body {
 .ui-skip-link:focus {
   transform: none;
 }
-
-.ui-loading,
-.ui-muted {
-  color: var(--muted);
-}

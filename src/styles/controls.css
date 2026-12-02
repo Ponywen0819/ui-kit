@@ -1,6 +1,16 @@
-/* 按鈕、選單、輸入框、訊息 */
+/* 按鈕、選單、輸入框、訊息。不含 base.css 的全站樣式（body、焦點外框），跟其他 UI 框架並用時也可以只載這支＋tokens.css */
+
+.ui-loading,
+.ui-muted {
+  color: var(--muted);
+}
 
 .ui-btn {
+  /* <a> 套用時也跟 <button> 一樣：同樣的盒模型、字置中（觸控的 min-height 下也是） */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   padding: 8px 14px;
   border: 1px solid var(--control-border);
   border-radius: 6px;

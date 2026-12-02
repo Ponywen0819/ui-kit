@@ -45,3 +45,13 @@ describe('themeInit（Vite 外掛）', () => {
     expect(next).toHaveBeenCalledOnce()
   })
 })
+
+describe('themeInit 的 fileName', () => {
+  it('開頭的 / 會拿掉：輸出檔與網址都對', () => {
+    const plugin = setup({ fileName: '/js/theme.js', themeColorMeta: false }, '/app/')
+    const emitFile = vi.fn()
+    hook(plugin, 'generateBundle').call({ emitFile })
+    expect(emitFile.mock.calls[0]![0].fileName).toBe('js/theme.js')
+    expect(hook(plugin, 'transformIndexHtml').call({})).toEqual([{ tag: 'script', attrs: { src: '/app/js/theme.js' }, injectTo: 'head' }])
+  })
+})

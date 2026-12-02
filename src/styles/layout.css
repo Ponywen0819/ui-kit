@@ -29,6 +29,11 @@
   font-weight: 700;
   color: var(--heading);
 }
+/* 站名常是回首頁的連結：不要變成藍色底線 */
+.ui-brand a {
+  color: inherit;
+  text-decoration: none;
+}
 .ui-header-nav > a {
   display: inline-flex;
   align-items: center;

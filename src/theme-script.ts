@@ -32,9 +32,11 @@ export interface ThemeScriptOptions {
  * theme-color 的 <meta> 要放在這支腳本前面，它執行時才找得到。
  */
 export function themeInitScript({ storageKey = DEFAULT_STORAGE_KEY, barColors = BAR_COLORS }: ThemeScriptOptions = {}): string {
-  const key = JSON.stringify(storageKey)
-  const light = JSON.stringify(barColors.light)
-  const dark = JSON.stringify(barColors.dark)
+  // JSON 字面量再把 < 換掉：值裡有 </script> 也不會提早結束（這支腳本也可能被貼成行內）
+  const lit = (v: string) => JSON.stringify(v).replaceAll('<', '\\u003c')
+  const key = lit(storageKey)
+  const light = lit(barColors.light)
+  const dark = lit(barColors.dark)
   return `// @ponywen0819/ui-kit theme-init：繪製前套用儲存的主題
 (function () {
   try {

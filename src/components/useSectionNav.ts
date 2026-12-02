@@ -6,6 +6,9 @@ export const READER_MIN_WIDTH = 1100
 /** 現在是不是兩欄版面。沒有 matchMedia（jsdom）時當作寬螢幕，鍵盤切換才測得到。 */
 export const isReaderWide = () => window.matchMedia?.(`(min-width: ${READER_MIN_WIDTH}px)`).matches ?? true
 
+// 舊瀏覽器／測試環境沒有 CSS.escape 時，只跳脫雙引號與反斜線（放在 [data-unit="…"] 裡夠用）
+const escapeAttr = (v: string) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : v.replace(/["\\]/g, '\\$&'))
+
 export type LinkClickHandler = (id: string) => (e: MouseEvent) => void
 
 export interface SectionNav {
@@ -23,6 +26,8 @@ export interface SectionNav {
  * - 內文每一段要帶 `data-unit="<id>"`（不用 id：自己捲動才能避開 sticky 標頭），建議再加 tabIndex={-1} 讓焦點移得過去。
  * - 一組的小標題帶 `data-unit-group`：跳到該組第一段時會捲到小標題，才看得出它屬於哪一組。
  * - navRef 是目錄的捲動容器：目前項跑出去時只捲目錄自己。
+ * - 頁面本身（window）要是捲動的那一層：scroll-spy 聽的是 window 的捲動，內文放在自己會捲的容器裡（例如 Ionic 的 IonContent）時目前項不會跟著變，點擊跳轉仍然可用。
+ * - 用的是 #hash：HashRouter（網址本身就在 # 後面）不適用。
  */
 export function useSectionNav(
   ids: string[],
@@ -41,7 +46,7 @@ export function useSectionNav(
 
   const scrollToUnit = useCallback(
     (id: string, instant = false) => {
-      const unit = rootRef.current?.querySelector<HTMLElement>(`[data-unit="${CSS.escape(id)}"]`)
+      const unit = rootRef.current?.querySelector<HTMLElement>(`[data-unit="${escapeAttr(id)}"]`)
       if (!unit) return
       const prev = unit.previousElementSibling
       const target = (prev?.hasAttribute('data-unit-group') ? prev : unit) as HTMLElement

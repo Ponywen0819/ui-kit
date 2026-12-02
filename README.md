@@ -26,6 +26,10 @@ pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.1.0/ponywen0
 
 升版時把網址裡的兩個版本號一起換掉。
 
+這種安裝方式靠的是兩件事：這個 repo 必須保持 public（private 的話 release 網址要登入，各專案的 `npm ci`、Docker 建置都會失敗）；已發出的版本不要刪掉或換掉 tarball（lockfile 記著它的 integrity，換掉之後各專案就裝不起來）。要修就發下一個版本。
+
+支援 React 18.2 以上與 19；每次發版都會把打包好的 tarball 裝進一個 React 18 與 19 的空專案做型別檢查（`npm run test:consumer`）。
+
 ## 開始使用
 
 ### 1. 樣式
@@ -38,6 +42,12 @@ import './app.css'
 ```
 
 也可以只引入一部分（例如只要 token 和按鈕）：`@ponywen0819/ui-kit/styles/tokens.css`、`base.css`、`layout.css`、`controls.css`、`lists.css`、`reader.css`。`tokens.css` 一定要引入。
+
+跟其他 UI 框架（例如 Ionic）並用時：
+
+- `base.css` 會設 `body` 的底色與字型、全站的焦點外框，可能跟框架打架；可以不引入它，只引入 `tokens.css` 加上要用的 `controls.css`、`lists.css`。
+- 深色模式看的是 `<html data-theme>`（沒設時跟系統）。框架自己的深色模式（例如 Ionic 的 `.ion-palette-dark`）要自己同步，三個時機都要：開頁時（依 `readTheme()`，`auto` 時看 `prefers-color-scheme`）、系統淺色／深色切換時（`auto` 才需要，聽 `matchMedia` 的 change）、`ThemeSelect` 的 `onChange` 或呼叫 `setTheme` 之後。
+- `useSectionNav` 的 scroll-spy 聽的是 window 的捲動。內文放在自己會捲的容器裡（例如 `IonContent`）時，點目錄跳過去仍然可用，但目前項不會跟著捲動變。
 
 ### 2. 主題：繪製前套用（Vite）
 
@@ -93,12 +103,12 @@ export function Layout() {
 | `AppShell` | 整個 App 的外框：跳到主要內容、標頭導覽、橫幅、置中的卡片，內容區包在錯誤邊界裡。<br>`layout="reader"` 時改成兩欄（頁面自己用 `ReaderShell`）。`pageKey` 改變時內容區會重新掛載，錯誤畫面也一起清掉。<br>`end` 是導覽列最右邊的內容，預設是 `ThemeSelect`，傳 `null` 就不放。 |
 | `ReaderShell` | 寬度 ≥1100px 時的兩欄版面：左欄 sticky（標題、目錄），右欄是一路往下捲的卡片。窄螢幕時左欄會排在內文上面。 |
 | `Toc`、`MobileToc`、`TocList` | 目錄。`Toc` 是桌機左欄的目錄。`MobileToc` 是窄螢幕的收合目錄，點了會跳過去並收起來。每項可以帶 `meta`（靠右的次要資訊，例如份數）。 |
-| `useSectionNav(ids, rootRef, navRef)` | 目錄和內文的連動：目前項、點擊捲動、`#hash`、scroll-spy（只在兩欄時運作）。<br>內文每一段要帶 `data-unit="<id>"`，建議再加 `tabIndex={-1}`。組的小標帶 `data-unit-group`。 |
+| `useSectionNav(ids, rootRef, navRef)` | 目錄和內文的連動：目前項、點擊捲動、`#hash`、scroll-spy（只在兩欄時運作）。<br>內文每一段要帶 `data-unit="<id>"`，建議再加 `tabIndex={-1}`。組的小標帶 `data-unit-group`。<br>用 `#hash` 記錄位置，所以不適用 HashRouter。 |
 | `PageErrorBoundary` | 頁面出錯時只換掉內容區。lazy 分包載不到（例如新版 service worker 接手）時會說「網頁已更新」，並給「重新載入」按鈕。 |
-| `ThemeSelect` | 自動／淺色／深色的切換選單。`storageKey` 要和 `themeInit` 的設定一樣。 |
+| `ThemeSelect` | 自動／淺色／深色的切換選單。`storageKey` 要和 `themeInit` 的設定一樣。<br>`AppShell` 預設放的那個用預設的 `storageKey`；用了自訂的 key 或顏色時，自己傳 `end={<ThemeSelect storageKey="…" barColors={…} />}`。 |
 | `Banner` | 標頭下方的橫幅，`tone` 可以是 `info`、`warn`、`bad`。設了 `live` 就會常駐 `role=status`：沒內容時藏起來，有內容時會被唸出來。 |
 | `Notice`、`Loading` | 只有標題加一段話的頁面（同時設定分頁標題）；載入中提示。 |
-| `Button`、`buttonClass()` | 按鈕，`variant` 可以是 `default`、`primary`、`danger`，預設 `type="button"`。<br>連結要長得像按鈕時用 `buttonClass()`。 |
+| `Button`、`buttonClass()` | 按鈕，`variant` 可以是 `default`、`primary`、`danger`，預設 `type="button"`，可以接 `ref`。<br>連結要長得像按鈕時用 `buttonClass()`。 |
 | `useDocumentTitle`、`useFetch` | 設定分頁標題；依 deps 載入資料，舊的結果不會蓋掉新的。 |
 | `setTheme`、`readTheme` | 用程式切換或讀取主題。 |
 
@@ -140,7 +150,7 @@ export function Layout() {
 
 ```sh
 npm install
-npm run check   # lint、typecheck、test、build
+npm run check   # lint、typecheck、test、build，再把 tarball 裝進 React 18／19 的空專案做型別檢查（要連網）
 ```
 
 發版：
@@ -148,3 +158,5 @@ npm run check   # lint、typecheck、test、build
 1. 改 `package.json` 的 `version`，commit。
 2. 打同版號的 tag 並推上去，例如 `git tag v0.2.0 && git push origin main v0.2.0`。
 3. GitHub Actions 會跑檢查、打包，把 `.tgz` 附在 Release 上。
+
+不要重發同一個版本：tag 打錯就改版號重發。

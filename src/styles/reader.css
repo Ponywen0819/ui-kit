@@ -49,6 +49,11 @@
   color: var(--link);
   text-decoration: none;
 }
+/* 沒有空白的長字串（網址、英文長字）不撐破目錄：桌機左欄與手機的收合目錄都是 */
+.ui-toc-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .ui-toc-meta {
   flex: none;
   font-size: 12px;

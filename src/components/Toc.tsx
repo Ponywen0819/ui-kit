@@ -1,4 +1,4 @@
-import { forwardRef, useRef, type MouseEvent, type ReactNode } from 'react'
+import { forwardRef, useRef, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 import type { LinkClickHandler } from './useSectionNav.js'
 
 export interface TocItem {
@@ -23,8 +23,8 @@ export interface TocListProps {
 }
 
 /** 目錄的各組（小標＋每項）。桌機的 Toc 與手機的 MobileToc 共用。 */
-export function TocList({ groups, activeId, onLinkClick }: TocListProps) {
-  return groups.map((group, gi) => (
+export function TocList({ groups, activeId, onLinkClick }: TocListProps): ReactElement {
+  return <>{groups.map((group, gi) => (
     <div key={gi}>
       {group.label != null && group.label !== '' && <p className="ui-toc-title">{group.label}</p>}
       <ul className="ui-toc-list">
@@ -48,7 +48,7 @@ export function TocList({ groups, activeId, onLinkClick }: TocListProps) {
         ))}
       </ul>
     </div>
-  ))
+  ))}</>
 }
 
 export interface TocProps extends TocListProps {
@@ -78,7 +78,7 @@ export interface MobileTocProps {
  * 窄螢幕（<1100px，沒有左欄）的目錄：內文上面一個收合的區塊，點了就跳過去並收起來，捲回來時不會擋住內文。
  * 手指點得到：收合列與每一項都超過 40px 高。
  */
-export function MobileToc({ groups, onLinkClick, summary = '目錄', label }: MobileTocProps) {
+export function MobileToc({ groups, onLinkClick, summary = '目錄', label }: MobileTocProps): ReactElement {
   const ref = useRef<HTMLDetailsElement>(null)
   const jump: LinkClickHandler = (id) => {
     const go = onLinkClick(id)

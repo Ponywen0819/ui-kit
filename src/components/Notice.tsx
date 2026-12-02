@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useDocumentTitle } from '../hooks.js'
 
 export interface NoticeProps {
@@ -9,23 +9,23 @@ export interface NoticeProps {
 }
 
 /** 只有一個標題與一段話的頁面（找不到、尚未產出、讀取失敗）。 */
-export function Notice({ title, children, documentTitle = true }: NoticeProps) {
+export function Notice({ title, children, documentTitle = true }: NoticeProps): ReactElement {
   return (
     <>
       {documentTitle && <DocumentTitle title={title} />}
       <h1>{title}</h1>
-      {children && <p>{children}</p>}
+      {children != null && typeof children !== 'boolean' && children !== '' && <p>{children}</p>}
     </>
   )
 }
 
-function DocumentTitle({ title }: { title: string }) {
+function DocumentTitle({ title }: { title: string }): null {
   useDocumentTitle(title)
   return null
 }
 
 /** 載入中的提示（role=status，輔助科技會唸）。 */
-export function Loading({ children = '載入中…' }: { children?: ReactNode }) {
+export function Loading({ children = '載入中…' }: { children?: ReactNode }): ReactElement {
   return (
     <p className="ui-loading" role="status">
       {children}
