@@ -1,0 +1,76 @@
+/* 列表 */
+
+/*
+ * .ui-rows：每一列整列是一個連結（.ui-rows-key 日期之類＋.ui-rows-text 標題），點哪裡都進得去、列與列之間沒有點不到的空白。
+ * 手機：key 一行、text 一行（接在同一行時 text 一長，第二行又退回最左邊，很難讀）。
+ * 欄寬用 minmax(0, 1fr)：不讓一長串不能斷的標題把欄撐得比卡片寬。
+ */
+.ui-rows {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.ui-rows > li {
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-list);
+  line-height: var(--lh-body);
+}
+.ui-rows > li:not(:has(> a)) {
+  padding: 10px 0; /* 空列表的提示 */
+}
+.ui-rows > li > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.ui-rows > li > a:hover {
+  background: var(--link-soft);
+}
+.ui-rows-key {
+  color: var(--link);
+  font-weight: 600;
+}
+.ui-rows-text {
+  color: var(--muted);
+  overflow-wrap: anywhere; /* 常有英文長字串／網址，在自己那一行內強制斷行 */
+}
+/* ≥768px：key 固定寬度欄、text 在右，兩者以文字基線對齊 */
+@media (min-width: 768px) {
+  .ui-rows > li > a {
+    grid-template-columns: 8em minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+/*
+ * .ui-dl：名稱／值的清單。手機單欄（dt 在上、dd 在下：兩欄時 dd 太窄，長字很容易溢出），
+ * dt 跟自己的 dd 靠近、跟上一組隔開，才看得出誰屬於誰；≥768px 左欄 dt、右欄 dd。
+ */
+.ui-dl {
+  display: grid;
+  gap: 2px 0;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ui-dl dt {
+  color: var(--muted);
+}
+.ui-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ui-dl dd + dt {
+  margin-top: 10px;
+}
+@media (min-width: 768px) {
+  .ui-dl {
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+  }
+  .ui-dl dd + dt {
+    margin-top: 0;
+  }
+}

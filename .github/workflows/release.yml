@@ -1,0 +1,33 @@
+name: release
+
+# 推 v* tag：檢查、打包，把 .tgz 附在 GitHub Release 上。各專案用那個網址安裝（見 README），安裝時不用建置。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: tag 要和 package.json 的版本一致
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME 與 package.json 的版本 $version 不一致"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run check
+      - run: npm pack
+      - name: 建立 release 並附上 tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.tgz --title "$GITHUB_REF_NAME" --generate-notes

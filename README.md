@@ -1,0 +1,150 @@
+# @ponywen0819/ui-kit
+
+從 [newsletter-ops](https://github.com/Ponywen0819/newsletter-ops) 的晨報 PWA 抽出來的 React 介面元件與設計 token，讓其他專案不必每次重做一遍。
+
+設計原則：
+
+- **行動優先**：預設樣式就是手機（卡片滿版貼邊），斷點只往上加。觸控裝置上，按鈕、選單、輸入框都至少 44px 高，字級 16px（避免 iOS 自動放大）。
+- **可及性**：
+  - 全站有一致的 `:focus-visible` 外框，也有「跳到主要內容」。
+  - 控制項外框對比 3:1，常駐的 `role=status` 橫幅會被輔助科技唸出來。
+  - 目錄跳轉時焦點會跟著移過去。
+- **淺色／深色**：用 CSS `light-dark()` 實作。可以跟著系統，也可以固定淺色或深色。繪製前就套好主題，不會閃一下；裝成 App 時狀態列顏色也會跟著換。
+- **中文長文**：行高 1.8，內文欄 720px（一行約 40 個全形字）。
+- **不綁 router**：導覽連結由你自己放（react-router v5／v6／v7、Ionic 都可以）。
+- **React 18、19 都支援**：CI 兩個版本都會跑。
+
+## 安裝
+
+用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
+
+```sh
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.1.0/ponywen0819-ui-kit-0.1.0.tgz
+# pnpm
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.1.0/ponywen0819-ui-kit-0.1.0.tgz
+```
+
+升版時把網址裡的兩個版本號一起換掉。
+
+## 開始使用
+
+### 1. 樣式
+
+在 App 入口引入一次，要放在你自己的 CSS 前面：
+
+```ts
+import '@ponywen0819/ui-kit/styles.css'
+import './app.css'
+```
+
+也可以只引入一部分（例如只要 token 和按鈕）：`@ponywen0819/ui-kit/styles/tokens.css`、`base.css`、`layout.css`、`controls.css`、`lists.css`、`reader.css`。`tokens.css` 一定要引入。
+
+### 2. 主題：繪製前套用（Vite）
+
+```ts
+// vite.config.ts
+import { themeInit } from '@ponywen0819/ui-kit/vite'
+
+export default defineConfig({ plugins: [react(), themeInit()] })
+```
+
+這個外掛做三件事：
+
+- 建置時輸出 `theme-init.js`，dev server 也會提供這支檔案。
+- 在 `<head>` 最前面插入兩個 `theme-color`（淺色、深色），最後面插入 `<script src="/theme-init.js">`。用外部檔，所以 CSP `default-src 'self'` 不用放寬。
+- 如果 `index.html` 已經自己寫了 `theme-color`，就設 `themeInit({ themeColorMeta: false })`。
+
+PWA manifest 的顏色可以直接用 `BAR_COLORS.light`（標頭底色）和 `PAGE_COLORS.light`（頁面底色），這兩個也從 `@ponywen0819/ui-kit/vite` 匯出。
+
+沒用 Vite 的話，把 `node_modules/@ponywen0819/ui-kit/dist/theme-init.js` 複製到網站根目錄，在 `<head>` 用 `<script src>` 引入。`theme-color` 的 `<meta>` 要寫在它前面。
+
+### 3. 外框
+
+```tsx
+import { AppShell, Banner } from '@ponywen0819/ui-kit'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+
+export function Layout() {
+  const { pathname } = useLocation()
+  return (
+    <AppShell
+      brand="我的 App"
+      nav={
+        <>
+          <NavLink to="/" end>首頁</NavLink>
+          <NavLink to="/history">紀錄</NavLink>
+        </>
+      }
+      banners={<Banner live tone="warn">{offline && '離線中'}</Banner>}
+      pageKey={pathname}
+    >
+      <Outlet />
+    </AppShell>
+  )
+}
+```
+
+目前頁的連結有 `aria-current="page"` 就會變粗；react-router 的 `NavLink`（v5 起）會自動設。
+
+## 元件
+
+| 匯出 | 用途 |
+|---|---|
+| `AppShell` | 整個 App 的外框：跳到主要內容、標頭導覽、橫幅、置中的卡片，內容區包在錯誤邊界裡。<br>`layout="reader"` 時改成兩欄（頁面自己用 `ReaderShell`）。`pageKey` 改變時內容區會重新掛載，錯誤畫面也一起清掉。<br>`end` 是導覽列最右邊的內容，預設是 `ThemeSelect`，傳 `null` 就不放。 |
+| `ReaderShell` | 寬度 ≥1100px 時的兩欄版面：左欄 sticky（標題、目錄），右欄是一路往下捲的卡片。窄螢幕時左欄會排在內文上面。 |
+| `Toc`、`MobileToc`、`TocList` | 目錄。`Toc` 是桌機左欄的目錄。`MobileToc` 是窄螢幕的收合目錄，點了會跳過去並收起來。每項可以帶 `meta`（靠右的次要資訊，例如份數）。 |
+| `useSectionNav(ids, rootRef, navRef)` | 目錄和內文的連動：目前項、點擊捲動、`#hash`、scroll-spy（只在兩欄時運作）。<br>內文每一段要帶 `data-unit="<id>"`，建議再加 `tabIndex={-1}`。組的小標帶 `data-unit-group`。 |
+| `PageErrorBoundary` | 頁面出錯時只換掉內容區。lazy 分包載不到（例如新版 service worker 接手）時會說「網頁已更新」，並給「重新載入」按鈕。 |
+| `ThemeSelect` | 自動／淺色／深色的切換選單。`storageKey` 要和 `themeInit` 的設定一樣。 |
+| `Banner` | 標頭下方的橫幅，`tone` 可以是 `info`、`warn`、`bad`。設了 `live` 就會常駐 `role=status`：沒內容時藏起來，有內容時會被唸出來。 |
+| `Notice`、`Loading` | 只有標題加一段話的頁面（同時設定分頁標題）；載入中提示。 |
+| `Button`、`buttonClass()` | 按鈕，`variant` 可以是 `default`、`primary`、`danger`，預設 `type="button"`。<br>連結要長得像按鈕時用 `buttonClass()`。 |
+| `useDocumentTitle`、`useFetch` | 設定分頁標題；依 deps 載入資料，舊的結果不會蓋掉新的。 |
+| `setTheme`、`readTheme` | 用程式切換或讀取主題。 |
+
+所有文案都有繁體中文預設值，也都能用 props 換掉（`label`、`labels`、`skipLinkLabel`、`summary`…）。
+
+## CSS class
+
+不想用元件，或想把連結做成按鈕的樣子時，可以直接用這些 class：
+
+| class | 樣子 |
+|---|---|
+| `ui-card` | 卡片（手機滿版，≥768px 置中、圓角、720px）。裡面的 `h1`、`h2`、`p`、`a`、`code`、`mark` 都有預設樣式 |
+| `ui-btn`、`ui-btn-primary`、`ui-btn-danger`、`ui-actions` | 按鈕與一排按鈕 |
+| `ui-select`、`ui-input` | 選單、輸入框 |
+| `ui-msg`、`ui-msg-ok`、`ui-msg-err` | 操作結果訊息（先預留一行高度） |
+| `ui-rows`（`ui-rows-key`、`ui-rows-text`） | 整列可點的列表：`<ul class="ui-rows"><li><a>…</a></li></ul>` |
+| `ui-dl` | 名稱／值清單：手機上下排，≥768px 左右兩欄 |
+| `ui-muted`、`ui-loading` | 次要文字 |
+
+## 自訂外觀
+
+所有顏色、間距、字級都是 `:root` 上的 CSS 變數（見 [tokens.css](src/styles/tokens.css)），在自己的 CSS 覆寫就好：
+
+```css
+:root {
+  --link: light-dark(#7c3aed, #a78bfa);
+  --content-w: 100%;
+}
+@media (min-width: 768px) {
+  :root { --content-w: 800px; }
+}
+```
+
+改了 `--card` 或 `--page` 的話，`themeInit({ barColors })` 也要給同樣的顏色，狀態列顏色才會一致。
+
+斷點寫死在 CSS 裡：768px（平板）、1024px（桌機，標頭開始 sticky）、1100px（兩欄，同 `READER_MIN_WIDTH`）。
+
+## 開發
+
+```sh
+npm install
+npm run check   # lint、typecheck、test、build
+```
+
+發版：
+
+1. 改 `package.json` 的 `version`，commit。
+2. 打同版號的 tag 並推上去，例如 `git tag v0.2.0 && git push origin main v0.2.0`。
+3. GitHub Actions 會跑檢查、打包，把 `.tgz` 附在 Release 上。

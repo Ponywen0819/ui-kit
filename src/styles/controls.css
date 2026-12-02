@@ -1,0 +1,85 @@
+/* 按鈕、選單、輸入框、訊息 */
+
+.ui-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-control);
+  text-decoration: none; /* 連結套用 .ui-btn 時 */
+  cursor: pointer;
+}
+.ui-btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.ui-btn-primary {
+  background: var(--link);
+  border-color: var(--link);
+  color: var(--on-link);
+}
+.ui-btn-danger {
+  color: var(--danger);
+}
+/* 一排按鈕：放不下（窄螢幕、字放大）就換行，不要把頁面撐出水平捲軸 */
+.ui-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+/* 選單與輸入框：外框 3:1、底色吃 --card（放在灰底的左欄時，透明底的外框對比不夠） */
+.ui-select,
+.ui-input {
+  border: 1px solid var(--control-border);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+.ui-select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: var(--fs-control);
+}
+.ui-input {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+/* 操作結果的一行訊息：先佔好一行高，出現時版面不跳 */
+.ui-msg {
+  min-height: 1.5em;
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere; /* 錯誤訊息可能帶沒有空白的長字串（路徑、token 片段） */
+}
+.ui-msg-ok {
+  color: var(--ok);
+}
+.ui-msg-err {
+  color: var(--danger);
+}
+
+/* 手指點的裝置：按鈕、選單、輸入框至少 44px 高；字級 16px，iOS Safari 在小於 16px 的表單元件 focus 時會自動放大頁面。
+   按鈕間距拉開，避免誤觸旁邊那顆 */
+@media (pointer: coarse) {
+  .ui-btn,
+  .ui-select,
+  .ui-input {
+    min-height: 44px;
+  }
+  .ui-select,
+  .ui-input {
+    font-size: 16px;
+  }
+  .ui-actions {
+    gap: 12px;
+  }
+}
