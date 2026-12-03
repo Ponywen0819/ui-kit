@@ -22,7 +22,10 @@ interface DragState {
   pointerId: number
   startY: number
   moved: boolean
+  target: Element
 }
+
+const DRAG_THRESHOLD = 6
 
 /** 手機 bottom sheet／桌面置中對話框；sheet 模式支援把手點擊與拖曳切換高度或關閉。 */
 export function Sheet({
@@ -57,15 +60,19 @@ export function Sheet({
     if (presentation !== 'sheet') return
     const handle = e.target instanceof Element ? e.target.closest('.ui-sheet-handle, [data-sheet-drag]') : null
     if (!handle) return
-    dragRef.current = { pointerId: e.pointerId, startY: e.clientY, moved: false }
-    handle.setPointerCapture?.(e.pointerId)
+    // 只記錄起點，等真的拉動超過門檻才 capture，避免搶走可拖曳區內按鈕的 click
+    dragRef.current = { pointerId: e.pointerId, startY: e.clientY, moved: false, target: handle }
   }
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current
     if (!drag || drag.pointerId !== e.pointerId) return
     const dy = e.clientY - drag.startY
-    if (Math.abs(dy) > 4) drag.moved = true
+    if (!drag.moved) {
+      if (Math.abs(dy) <= DRAG_THRESHOLD) return
+      drag.moved = true
+      drag.target.setPointerCapture?.(e.pointerId)
+    }
     setDragY(dy)
   }
 

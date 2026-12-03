@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react'
 import { InsideSwipeRowContext } from './List.js'
 
 export type SwipeTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
@@ -45,6 +45,22 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
 
   const dragRef = useRef<SwipeDragState | null>(null)
   const swallowClickRef = useRef(false)
+  const startActionsRef = useRef<HTMLDivElement>(null)
+  const endActionsRef = useRef<HTMLDivElement>(null)
+
+  const hasStart = Boolean(start)
+  const hasEnd = Boolean(end)
+
+  // React 18 不支援 JSX 的 inert prop，改由 effect 直接操作 DOM 屬性
+  useEffect(() => {
+    const syncInert = (el: HTMLDivElement | null, active: boolean) => {
+      if (!el) return
+      if (active) el.removeAttribute('inert')
+      else el.setAttribute('inert', '')
+    }
+    if (hasStart) syncInert(startActionsRef.current, openSide === 'start')
+    if (hasEnd) syncInert(endActionsRef.current, openSide === 'end')
+  }, [openSide, hasStart, hasEnd])
 
   const close = () => {
     setOpenSide(null)
@@ -150,12 +166,13 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
     >
       {start && (
         <div
+          ref={startActionsRef}
           className="ui-swipe-actions ui-swipe-actions-start"
           aria-hidden={openSide !== 'start' || undefined}
-          inert={openSide !== 'start' || undefined}
         >
           <button
             type="button"
+            tabIndex={openSide === 'start' ? undefined : -1}
             className={`ui-swipe-action ui-swipe-${start.tone ?? 'neutral'}`}
             onClick={() => {
               swallowClickRef.current = false
@@ -169,12 +186,13 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
       )}
       {end && (
         <div
+          ref={endActionsRef}
           className="ui-swipe-actions ui-swipe-actions-end"
           aria-hidden={openSide !== 'end' || undefined}
-          inert={openSide !== 'end' || undefined}
         >
           <button
             type="button"
+            tabIndex={openSide === 'end' ? undefined : -1}
             className={`ui-swipe-action ui-swipe-${end.tone ?? 'neutral'}`}
             onClick={() => {
               swallowClickRef.current = false
