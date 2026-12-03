@@ -247,6 +247,10 @@ button.ui-item-main:focus-visible {
   overscroll-behavior: contain;
   padding-bottom: var(--safe-bottom);
 }
+/* 有下拉更新時關掉 iOS 原生橡皮筋回彈，避免自訂下拉提示與原生回彈疊在一起 */
+.ui-app-content-refresh {
+  overscroll-behavior-y: none;
+}
 .ui-ptr {
   display: flex;
   align-items: center;
@@ -285,6 +289,141 @@ button.ui-item-main:focus-visible {
 .ui-tab[aria-current='page'],
 .ui-tab.active {
   color: var(--primary);
+}
+
+/* 標籤列中間的主要圓形操作按鈕 */
+.ui-tab-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.ui-tab-action-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 26px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* 桌面側欄導覽 */
+.ui-sidenav {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--ui-sidenav-w, 240px);
+  padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
+  background: var(--card);
+  border-right: 1px solid var(--rule);
+  overflow-y: auto;
+}
+.ui-sidenav-header {
+  padding: 8px 10px 12px;
+}
+.ui-sidenav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.ui-sidenav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: var(--fs-control);
+  text-decoration: none;
+}
+.ui-sidenav-link:hover {
+  background: var(--page);
+}
+.ui-sidenav-link[aria-current='page'] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+.ui-sidenav-link kbd {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.ui-sidenav-footer {
+  padding: 12px 10px 4px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* 下拉選單 */
+.ui-menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+.ui-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  min-width: 200px;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+.ui-menu-end {
+  left: auto;
+  right: 0;
+}
+.ui-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-control);
+  text-align: left;
+  cursor: pointer;
+}
+.ui-menu-item:hover,
+.ui-menu-item:focus-visible {
+  background: var(--page);
+  outline: none;
+}
+.ui-menu-item-danger {
+  color: var(--danger);
+}
+.ui-menu-item kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
 }
 
 /* App 主外框：寬螢幕側欄、窄螢幕底部標籤列 */

@@ -119,7 +119,7 @@ export function Page({ header, children, onRefresh, className, hidden, contentRe
       {header}
       <div
         ref={contentRef}
-        className="ui-app-content"
+        className={['ui-app-content', onRefresh && 'ui-app-content-refresh'].filter(Boolean).join(' ')}
         onTouchStart={onRefresh ? handleTouchStart : undefined}
         onTouchMove={onRefresh ? handleTouchMove : undefined}
         onTouchEnd={onRefresh ? handleTouchEnd : undefined}

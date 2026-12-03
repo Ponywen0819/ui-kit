@@ -185,6 +185,16 @@
 }
 
 /* Sheet／Dialog：手機貼底可調高度，桌面或 dialog 模式置中 */
+@keyframes ui-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
 .ui-sheet {
   position: relative;
   z-index: 1;
@@ -214,6 +224,21 @@
   background: var(--card);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
   animation: ui-sheet-up 0.18s ease-out;
+}
+/* 退場動畫：sheet 往下滑出、dialog 與背景淡出，期間不攔截點擊 */
+.ui-sheet[data-state='closing'] {
+  animation: ui-sheet-down 0.2s ease-in forwards;
+  pointer-events: none;
+}
+.ui-dialog[data-state='closing'] {
+  animation: ui-fade-out 0.15s ease-in forwards;
+  pointer-events: none;
+}
+.ui-overlay-layer[data-state='closing'] {
+  pointer-events: none;
+}
+.ui-overlay-layer[data-state='closing'] .ui-backdrop {
+  animation: ui-fade-out 0.2s ease-in forwards;
 }
 .ui-sheet-dialog {
   display: flex;
@@ -271,7 +296,10 @@
   .ui-toast,
   .ui-action-sheet,
   .ui-sheet,
-  .ui-dialog {
+  .ui-dialog,
+  .ui-sheet[data-state='closing'],
+  .ui-dialog[data-state='closing'],
+  .ui-overlay-layer[data-state='closing'] .ui-backdrop {
     animation: none;
     transition: none;
   }

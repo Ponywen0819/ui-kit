@@ -31,6 +31,8 @@ export interface ModalProps {
   ariaLabelledBy?: string
   ariaDescribedBy?: string
   onRequestClose: () => void
+  /** 退場動畫中：立刻停用 modal 行為（還原焦點與兄弟 inert），並讓容器本身 inert／aria-hidden */
+  closing?: boolean
   /** 套在覆蓋層容器上的 class（控制置底或置中排版） */
   layerClassName?: string
   /** 套在 dialog 外層包裝上的 class（例如 .ui-sheet、.ui-dialog） */
@@ -55,6 +57,7 @@ export function Modal({
   ariaLabelledBy,
   ariaDescribedBy,
   onRequestClose,
+  closing = false,
   layerClassName,
   wrapperClassName,
   panelClassName,
@@ -74,11 +77,29 @@ export function Modal({
     closeRef.current = onRequestClose
   }, [onRequestClose])
 
+  // 掛載／卸載獨立 portal 容器：退場期間仍保留，直到 Modal 真正卸載才移除
+  useEffect(() => {
+    if (!container) return
+    document.body.appendChild(container)
+    return () => {
+      container.remove()
+    }
+  }, [container])
+
+  // modal 行為（inert 兄弟、stack、焦點鎖定與還原）：closing 切換為 true 時立刻清掉並還原焦點
   useEffect(() => {
     if (!container) return
 
+    if (closing) {
+      container.setAttribute('inert', '')
+      container.setAttribute('aria-hidden', 'true')
+      return
+    }
+
+    container.removeAttribute('inert')
+    container.removeAttribute('aria-hidden')
+
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    document.body.appendChild(container)
 
     // 只記錄自己這層設上的 inert，關閉時也只還原這些，多層疊加才不會提早解開底層
     const inerted: HTMLElement[] = []
@@ -148,10 +169,9 @@ export function Modal({
       if (idx >= 0) modalStack.splice(idx, 1)
       // 先解除 inert 再還原焦點，瀏覽器才允許把焦點移回原本的元素
       for (const el of inerted) el.removeAttribute('inert')
-      container.remove()
       if (previousFocus?.isConnected) previousFocus.focus()
     }
-  }, [container])
+  }, [container, closing])
 
   if (!container) return null
 
@@ -179,11 +199,11 @@ export function Modal({
   )
 
   return createPortal(
-    <div className={['ui-overlay-layer', layerClassName].filter(Boolean).join(' ')}>
+    <div className={['ui-overlay-layer', layerClassName].filter(Boolean).join(' ')} data-state={closing ? 'closing' : 'open'}>
       <div
         className="ui-backdrop"
         onClick={(e) => {
-          if (e.target === e.currentTarget) closeRef.current()
+          if (!closing && e.target === e.currentTarget) closeRef.current()
         }}
       />
       {content}
