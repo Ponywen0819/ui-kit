@@ -30,8 +30,17 @@
   border-color: var(--link);
   color: var(--on-link);
 }
+.ui-btn-warning {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: var(--on-warning);
+}
 .ui-btn-danger {
   color: var(--danger);
+}
+.ui-btn-block {
+  display: flex;
+  width: 100%;
 }
 /* 一排按鈕：放不下（窄螢幕、字放大）就換行，不要把頁面撐出水平捲軸 */
 .ui-actions {
@@ -77,12 +86,173 @@
   color: var(--danger);
 }
 
-/* 手指點的裝置：按鈕、選單、輸入框至少 44px 高；字級 16px，iOS Safari 在小於 16px 的表單元件 focus 時會自動放大頁面。
+/* 線條圖示：不隨 flex 壓縮，跟相鄰文字對齊 */
+.ui-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* iOS 風格 51×31 開關：用原生 checkbox 保留鍵盤與表單語意 */
+.ui-switch {
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--control-border);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.2s ease;
+}
+.ui-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+.ui-switch:checked {
+  background: var(--success);
+}
+.ui-switch:checked::after {
+  transform: translateX(20px);
+}
+.ui-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.ui-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* 分段切換器：灰底膠囊、等寬平分、選中項白底微陰影 */
+.ui-segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--page);
+}
+.ui-segmented-item {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+.ui-segmented-item[aria-checked='true'] {
+  background: var(--card);
+  color: var(--heading);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.ui-segmented-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* 表單欄位：label、控制項、hint／error 垂直排列 */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ui-field-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ui-field-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ui-field-error {
+  font-size: 12px;
+  color: var(--danger);
+}
+.ui-field-invalid .ui-input {
+  border-color: var(--danger);
+}
+
+/* 載入轉圈：單一圓環旋轉 */
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ui-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  border: 2px solid var(--rule);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: ui-spin 0.8s linear infinite;
+}
+
+/* 水平進度條：4px 高圓角 */
+.ui-progress {
+  overflow: hidden;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--rule);
+}
+.ui-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.ui-progress-primary .ui-progress-fill {
+  background: var(--primary);
+}
+.ui-progress-success .ui-progress-fill {
+  background: var(--success);
+}
+.ui-progress-warning .ui-progress-fill {
+  background: var(--warning);
+}
+.ui-progress-danger .ui-progress-fill {
+  background: var(--danger);
+}
+.ui-progress-neutral .ui-progress-fill {
+  background: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch,
+  .ui-switch::after {
+    transition: none;
+  }
+  .ui-spinner {
+    animation-duration: 2.5s;
+  }
+}
+
+/* 手指點的裝置：按鈕、選單、輸入框、分段切換至少 44px 高；字級 16px，iOS Safari 在小於 16px 的表單元件 focus 時會自動放大頁面。
    按鈕間距拉開，避免誤觸旁邊那顆 */
 @media (pointer: coarse) {
   .ui-btn,
   .ui-select,
-  .ui-input {
+  .ui-input,
+  .ui-segmented-item {
     min-height: 44px;
   }
   .ui-select,

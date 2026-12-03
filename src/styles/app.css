@@ -1,0 +1,327 @@
+/* App 版面元件：ListItem、ListHeader、SwipeRow、PageHeader、Page、TabBar、AppFrame */
+
+/* 列表 */
+.ui-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+}
+.ui-list-inset {
+  overflow: hidden;
+  margin-left: 16px;
+  margin-right: 16px;
+  border-radius: 10px;
+}
+
+.ui-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+}
+/* 相鄰項目之間的分隔線從文字區域開始 */
+.ui-list > .ui-item + .ui-item::before,
+.ui-list > .ui-swipe + .ui-swipe::before,
+.ui-list > .ui-item + .ui-swipe::before,
+.ui-list > .ui-swipe + .ui-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+.ui-item-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+button.ui-item-main {
+  cursor: pointer;
+}
+button.ui-item-main:active {
+  background: var(--page);
+}
+button.ui-item-main:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.ui-item-start {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ui-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.ui-item-title {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--heading);
+}
+.ui-item-subtitle {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.ui-item-end {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ui-item-detail {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.ui-item-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-right: 16px;
+}
+
+/* 分組標題：捲動時貼在頁面頂端 */
+.ui-list-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 16px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 滑動列 */
+.ui-swipe {
+  position: relative;
+  overflow: hidden;
+  list-style: none;
+}
+.ui-swipe-actions {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  width: 88px;
+}
+.ui-swipe-actions-start {
+  left: 0;
+}
+.ui-swipe-actions-end {
+  right: 0;
+}
+.ui-swipe-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ui-swipe-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.ui-swipe-success {
+  background: var(--success);
+  color: var(--on-success);
+}
+.ui-swipe-warning {
+  background: var(--warning);
+  color: var(--on-warning);
+}
+.ui-swipe-danger {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.ui-swipe-neutral {
+  background: var(--muted);
+  color: var(--card);
+}
+.ui-swipe-content {
+  position: relative;
+  background: var(--card);
+  touch-action: pan-y;
+  transition: transform 0.2s ease;
+}
+
+/* 頁頂標題列 */
+.ui-page-header {
+  flex-shrink: 0;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+}
+.ui-page-header-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+}
+.ui-page-header-start {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.ui-page-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--heading);
+  text-align: center;
+}
+.ui-page-header-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.ui-page-header-row2 {
+  padding: 4px 16px 8px;
+}
+
+.ui-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* App 頁面容器與下拉更新 */
+.ui-app-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ui-app-page[hidden] {
+  display: none;
+}
+.ui-app-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--safe-bottom);
+}
+.ui-ptr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+/* 底部標籤列 */
+.ui-tabbar {
+  display: flex;
+  flex-shrink: 0;
+  min-height: 50px;
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--card);
+  border-top: 1px solid var(--rule);
+}
+.ui-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.ui-tab .ui-icon {
+  width: 24px;
+  height: 24px;
+}
+.ui-tab[aria-current='page'],
+.ui-tab.active {
+  color: var(--primary);
+}
+
+/* App 主外框：寬螢幕側欄、窄螢幕底部標籤列 */
+.ui-frame {
+  display: flex;
+  height: 100dvh;
+}
+.ui-frame-tabs {
+  flex-direction: column;
+}
+/* 底部已經有 TabBar 閃開 safe-bottom，內頁不用重複加 */
+.ui-frame-tabs .ui-app-content {
+  padding-bottom: 0;
+}
+.ui-frame-wide {
+  flex-direction: row;
+}
+.ui-frame-wide > :first-child:not(.ui-frame-main) {
+  flex-shrink: 0;
+  width: var(--ui-sidenav-w, 260px);
+}
+.ui-frame-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 有底部標籤列時，toast 往上閃開 tab bar */
+:root:has(.ui-frame-tabs) {
+  --ui-toast-bottom: calc(50px + var(--safe-bottom) + 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-swipe-content {
+    transition: none;
+  }
+}

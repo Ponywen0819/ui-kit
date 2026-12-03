@@ -19,9 +19,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.2.0/ponywen0819-ui-kit-0.2.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.3.0/ponywen0819-ui-kit-0.3.0.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.2.0/ponywen0819-ui-kit-0.2.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.3.0/ponywen0819-ui-kit-0.3.0.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
@@ -41,7 +41,7 @@ import '@ponywen0819/ui-kit/styles.css'
 import './app.css'
 ```
 
-也可以只引入一部分（例如只要 token 和按鈕）：`@ponywen0819/ui-kit/styles/tokens.css`、`base.css`、`layout.css`、`controls.css`、`lists.css`、`reader.css`。`tokens.css` 一定要引入。
+也可以只引入一部分（例如只要 token 和按鈕）：`@ponywen0819/ui-kit/styles/tokens.css`、`base.css`、`layout.css`、`controls.css`、`overlays.css`、`lists.css`、`reader.css`、`app.css`。`tokens.css` 一定要引入。
 
 跟其他 UI 框架（例如 Ionic）並用時：
 
@@ -108,11 +108,36 @@ export function Layout() {
 | `ThemeSelect` | 自動／淺色／深色的切換選單。`storageKey` 要和 `themeInit` 的設定一樣。<br>`AppShell` 預設放的那個用預設的 `storageKey`；用了自訂的 key 或顏色時，自己傳 `end={<ThemeSelect storageKey="…" barColors={…} />}`。 |
 | `Banner` | 標頭下方的橫幅，`tone` 可以是 `info`、`warn`、`bad`。設了 `live` 就會常駐 `role=status`：沒內容時藏起來，有內容時會被唸出來。 |
 | `Notice`、`Loading` | 只有標題加一段話的頁面（同時設定分頁標題）；載入中提示。 |
-| `Button`、`buttonClass()` | 按鈕，`variant` 可以是 `default`、`primary`、`danger`，預設 `type="button"`，可以接 `ref`。<br>連結要長得像按鈕時用 `buttonClass()`。 |
+| `Button`、`buttonClass()` | 按鈕，`variant` 可以是 `default`、`primary`、`warning`、`danger`，支援 `block`（滿寬），預設 `type="button"`，可以接 `ref`。<br>連結要長得像按鈕時用 `buttonClass()`（第二個參數可傳 class 字串或 `{ block, className }`）。 |
+| `Icon`、`ICON_NAMES` | 內嵌 SVG 線條圖示（11 種常用圖示）。沒給 `label` 時為裝飾（`aria-hidden`），給 `label` 時為 `role="img"`。 |
+| `Switch` | iOS 風格 51×31 開關（原生 `checkbox` 加 `role="switch"`），支援 `label`、`disabled` 與 ref。 |
+| `SegmentedControl` | 分段切換器（`radiogroup`＋roving tabindex），方向鍵／Home／End 可循環選取並移焦。 |
+| `Field` | 表單欄位包裝：用 `useId` 自動把 `label`、`hint`、`error` 串到內部控制項的 `id`／`aria-describedby`／`aria-invalid`。 |
+| `Spinner`、`ProgressBar` | 載入轉圈（`role="status"`）與水平進度條（`role="progressbar"`，接受 0–1 比例與五種 `tone`）。 |
+| `OverlayProvider`、`useToast`、`useActionSheet`、`useConfirm` | 全站 overlay 系統：掛在 App 最外層，提供 toast（每位置最多 3 則、可帶復原按鈕）、iOS 風格 action sheet、確認對話框（`alertdialog`，預設焦點在取消）。 |
+| `Sheet` | 手機 bottom sheet（支援把手點擊與拖曳切換 `large`／`full` 或下拉關閉）與桌面置中對話框（`presentation="dialog"`），`canClose` 可攔截關閉。 |
+| `ListItem`、`ListHeader` | App 列表項目（主要點擊區與外側 `trailing` 分開，避免按鈕包按鈕；支援 `detail` 箭頭與 `mainProps`）與 sticky 分組標題。 |
+| `SwipeRow` | 左右滑動列：支援 `start`／`end` 動作與 `fullSwipe` 一路滑到底直接觸發，關著時動作按鈕設 `inert`。 |
+| `Page`、`PageHeader`、`HeaderButton`、`BackButton` | 獨立捲動的 App 頁面（支援頂端下拉更新 `onRefresh`）與三欄置中標題列（自動閃開 `safe-top`）。 |
+| `AppFrame`、`TabBar` | 寬窄雙模式 App 主外框：窄螢幕為底部 `TabBar`，寬螢幕改為側欄，切換時 `<main>` 不會重新掛載。 |
+| `useLongPress` | 以 pointer 事件與 `contextmenu` 實作長按，移動超過容許值自動取消。 |
+| `useKeyboardInset`、`computeKeyboardInset` | 讀取 `visualViewport` 計算螢幕鍵盤高度，讓固定底部工具列往上閃開鍵盤。 |
+| `useMediaQuery`、`matchesMedia` | 訂閱或單次查詢 CSS media query，可搭配 `mediaUp()` 使用。 |
 | `useDocumentTitle`、`useFetch` | 設定分頁標題；依 deps 載入資料，舊的結果不會蓋掉新的。 |
 | `setTheme`、`readTheme` | 用程式切換或讀取主題。 |
 
 所有文案都有繁體中文預設值，也都能用 props 換掉（`label`、`labels`、`skipLinkLabel`、`summary`…）。
+
+## 做成手機 App 的版面
+
+除了傳統網站用的 `AppShell`，也可以用 `AppFrame`、`TabBar`、`Page` 與 `OverlayProvider` 組成接近原生手感的 PWA：
+
+- 把 `OverlayProvider` 掛在 App 最外層，讓所有頁面與表單都能呼叫 `useToast`、`useActionSheet`、`useConfirm`。
+- `AppFrame` 依 `useMediaQuery(mediaUp('desktop'))` 切換 `wide`：窄螢幕放底部 `TabBar`，寬螢幕放側欄，切換時 `<main>` 不會重新掛載。
+- `TabBar` 裡直接放 router 的 `NavLink` 並加上 `className="ui-tab"`，`aria-current="page"` 會自動變主色。
+- 每個分頁包一層 `Page`＋`PageHeader`。因為每頁在自己的 `.ui-app-content` 捲動，切分頁想保留捲動位置與表單狀態時，讓分頁保持掛載、用 `hidden` 切換即可。
+- 有底部 `TabBar`（`.ui-frame-tabs`）時，toast 會透過 `--ui-toast-bottom` 自動往上閃開 tab bar，內頁底部也不會重複加 `safe-bottom`。
+- 表單放在 `Sheet` 裡時，傳 `canClose` 搭配 `useConfirm()` 就能在 Esc、點背景或往下拖關閉前先問「要捨棄嗎？」。
 
 ## CSS class
 
@@ -121,9 +146,12 @@ export function Layout() {
 | class | 樣子 |
 |---|---|
 | `ui-card` | 卡片（手機滿版，≥768px 置中、圓角、720px）。裡面的 `h1`、`h2`、`p`、`a`、`code`、`mark` 都有預設樣式 |
-| `ui-btn`、`ui-btn-primary`、`ui-btn-danger`、`ui-actions` | 按鈕與一排按鈕 |
-| `ui-select`、`ui-input` | 選單、輸入框 |
+| `ui-btn`、`ui-btn-primary`、`ui-btn-warning`、`ui-btn-danger`、`ui-btn-block`、`ui-actions` | 按鈕、滿寬按鈕與一排按鈕 |
+| `ui-select`、`ui-input`、`ui-switch`、`ui-segmented`、`ui-field` | 選單、輸入框、開關、分段切換器、表單欄位 |
+| `ui-spinner`、`ui-progress` | 載入轉圈、水平進度條 |
 | `ui-msg`、`ui-msg-ok`、`ui-msg-err` | 操作結果訊息（先預留一行高度） |
+| `ui-list`、`ui-list-inset` | App 列表與 iOS 內縮圓角分組列表 |
+| `ui-tab` | 放在 `TabBar` 裡的連結樣式（自動吃 `aria-current="page"` 或 `.active`） |
 | `ui-rows`（`ui-rows-key`、`ui-rows-text`） | 整列可點的列表：`<ul class="ui-rows"><li><a>…</a></li></ul>` |
 | `ui-dl` | 名稱／值清單：手機上下排，≥768px 左右兩欄 |
 | `ui-muted`、`ui-loading` | 次要文字 |
