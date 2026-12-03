@@ -111,7 +111,11 @@ export function Sheet({
     if (!drag.moved) {
       if (Math.abs(dy) <= DRAG_THRESHOLD) return
       drag.moved = true
-      drag.target.setPointerCapture?.(e.pointerId)
+      try {
+        drag.target.setPointerCapture?.(e.pointerId)
+      } catch {
+        /* 指標已失效（如 pointercancel 後）：不 capture 也能繼續拖 */
+      }
     }
     setDragY(dy)
   }

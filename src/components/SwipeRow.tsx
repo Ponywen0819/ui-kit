@@ -117,7 +117,11 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
       if (Math.abs(dx) > Math.abs(dy)) {
         drag.axis = 'x'
         setDragging(true)
-        e.currentTarget.setPointerCapture?.(e.pointerId)
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId)
+        } catch {
+          /* 指標已失效（如 pointercancel 後）：不 capture 也能繼續拖 */
+        }
       } else {
         drag.axis = 'y'
         return
