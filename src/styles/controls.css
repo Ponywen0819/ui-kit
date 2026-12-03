@@ -69,6 +69,26 @@
   padding: 6px 10px;
   border-radius: 8px;
 }
+textarea.ui-input {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+/* 日期／時間輸入：關掉 iOS 原生膠囊外觀，讓高度與對齊跟其他欄位一致 */
+.ui-input[type='date'],
+.ui-input[type='time'],
+.ui-input[type='datetime-local'],
+.ui-input[type='month'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  text-align: left;
+}
+.ui-input::-webkit-date-and-time-value {
+  text-align: left;
+}
 
 /* 操作結果的一行訊息：先佔好一行高，出現時版面不跳 */
 .ui-msg {
@@ -191,6 +211,53 @@
 .ui-field-invalid .ui-input {
   border-color: var(--danger);
 }
+.ui-field-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ui-field-control > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.ui-field-suffix {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: var(--fs-control);
+}
+
+/* 多選膠囊按鈕群組 */
+.ui-chip-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-control);
+  cursor: pointer;
+}
+.ui-chip[aria-pressed='true'] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.ui-chip-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warning);
+}
 
 /* 載入轉圈：單一圓環旋轉 */
 @keyframes ui-spin {
@@ -252,7 +319,8 @@
   .ui-btn,
   .ui-select,
   .ui-input,
-  .ui-segmented-item {
+  .ui-segmented-item,
+  .ui-chip {
     min-height: 44px;
   }
   .ui-select,

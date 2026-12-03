@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 export interface TabBarProps {
   /** nav 的 aria-label */
@@ -15,6 +15,32 @@ export function TabBar({ label, children, className }: TabBarProps): ReactElemen
     </nav>
   )
 }
+
+export interface TabBarActionProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> {
+  /** 按鈕的可及名稱（aria-label） */
+  label: string
+}
+
+/** 標籤列中間的主要圓形操作按鈕（例如新增紀錄）。 */
+export const TabBarAction = forwardRef<HTMLButtonElement, TabBarActionProps>(function TabBarAction(
+  { label, className, type = 'button', children, ...rest },
+  ref,
+) {
+  // oxlint-disable-next-line react/button-has-type -- type 由 props 給，預設 button
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={label}
+      className={['ui-tab-action', className].filter(Boolean).join(' ')}
+      {...rest}
+    >
+      <span className="ui-tab-action-circle" aria-hidden="true">
+        {children}
+      </span>
+    </button>
+  )
+})
 
 export interface AppFrameProps {
   /** true 為寬螢幕側欄版面，false 為窄螢幕底部標籤列版面 */

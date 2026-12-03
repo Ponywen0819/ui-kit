@@ -19,9 +19,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.3.0/ponywen0819-ui-kit-0.3.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.4.0/ponywen0819-ui-kit-0.4.0.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.3.0/ponywen0819-ui-kit-0.3.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.4.0/ponywen0819-ui-kit-0.4.0.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
@@ -112,14 +112,17 @@ export function Layout() {
 | `Icon`、`ICON_NAMES` | 內嵌 SVG 線條圖示（11 種常用圖示）。沒給 `label` 時為裝飾（`aria-hidden`），給 `label` 時為 `role="img"`。 |
 | `Switch` | iOS 風格 51×31 開關（原生 `checkbox` 加 `role="switch"`），支援 `label`、`disabled` 與 ref。 |
 | `SegmentedControl` | 分段切換器（`radiogroup`＋roving tabindex），方向鍵／Home／End 可循環選取並移焦。 |
-| `Field` | 表單欄位包裝：用 `useId` 自動把 `label`、`hint`、`error` 串到內部控制項的 `id`／`aria-describedby`／`aria-invalid`。 |
+| `Field` | 表單欄位包裝：用 `useId` 自動把 `label`、`suffix`（單位後綴）、`hint`、`error`（`role="alert"`）串到內部控制項的 `id`／`aria-describedby`／`aria-invalid`。 |
+| `ChipSelect` | 多選膠囊按鈕群組（`role="group"`、`aria-pressed`），支援 `hinted`／`hintLabel` 顯示提醒圓點。 |
+| `MenuButton` | WAI-ARIA 下拉選單按鈕：支援方向鍵循環、Home／End、Esc 還焦點、Tab／點外面關閉與 `shortcut` 快捷鍵提示。 |
 | `Spinner`、`ProgressBar` | 載入轉圈（`role="status"`）與水平進度條（`role="progressbar"`，接受 0–1 比例與五種 `tone`）。 |
 | `OverlayProvider`、`useToast`、`useActionSheet`、`useConfirm` | 全站 overlay 系統：掛在 App 最外層，提供 toast（每位置最多 3 則、可帶復原按鈕）、iOS 風格 action sheet、確認對話框（`alertdialog`，預設焦點在取消）。 |
-| `Sheet` | 手機 bottom sheet（支援把手點擊與拖曳切換 `large`／`full` 或下拉關閉）與桌面置中對話框（`presentation="dialog"`），`canClose` 可攔截關閉。 |
+| `Sheet` | 手機 bottom sheet（支援把手點擊與拖曳切換 `large`／`full` 或下拉關閉；內層標頭加 `data-sheet-drag` 也可拖曳）與桌面置中對話框（`presentation="dialog"`），`canClose` 可攔截關閉。<br>關閉時播退場動畫（`prefers-reduced-motion` 時直接移除），退場期間已解除 modal 行為並立刻還原焦點。 |
 | `ListItem`、`ListHeader` | App 列表項目（主要點擊區與外側 `trailing` 分開，避免按鈕包按鈕；支援 `detail` 箭頭與 `mainProps`）與 sticky 分組標題。 |
-| `SwipeRow` | 左右滑動列：支援 `start`／`end` 動作與 `fullSwipe` 一路滑到底直接觸發，關著時動作按鈕設 `inert`。 |
-| `Page`、`PageHeader`、`HeaderButton`、`BackButton` | 獨立捲動的 App 頁面（支援頂端下拉更新 `onRefresh`）與三欄置中標題列（自動閃開 `safe-top`）。 |
-| `AppFrame`、`TabBar` | 寬窄雙模式 App 主外框：窄螢幕為底部 `TabBar`，寬螢幕改為側欄，切換時 `<main>` 不會重新掛載。 |
+| `SwipeRow` | 左右滑動列：支援 `start`／`end` 動作與 `fullSwipe` 一路滑到底直接觸發，關著時動作按鈕設 `inert` 與 `tabIndex=-1`；一次只開一列，按下或滑開別列時會自動收起已開的那列。 |
+| `Page`、`PageHeader`、`HeaderButton`、`BackButton` | 獨立捲動的 App 頁面（支援頂端下拉更新 `onRefresh`，啟用時自動加 `ui-app-content-refresh` 關掉 iOS 原生回彈）與三欄置中標題列（自動閃開 `safe-top`）。 |
+| `AppFrame`、`TabBar`、`TabBarAction` | 寬窄雙模式 App 主外框：窄螢幕為底部 `TabBar`（可放中間圓形主要按鈕 `TabBarAction`），寬螢幕改為側欄，切換時 `<main>` 不會重新掛載。 |
+| `SideNav`、`SideNavLink` | 桌面側欄導覽容器與連結項目：支援 `header`／`footer`、`icon`、`current`（`aria-current="page"`）、`shortcut` 與一般左鍵點擊攔截 `onNavigate`。 |
 | `useLongPress` | 以 pointer 事件與 `contextmenu` 實作長按，移動超過容許值自動取消。 |
 | `useKeyboardInset`、`computeKeyboardInset` | 讀取 `visualViewport` 計算螢幕鍵盤高度，讓固定底部工具列往上閃開鍵盤。 |
 | `useMediaQuery`、`matchesMedia` | 訂閱或單次查詢 CSS media query，可搭配 `mediaUp()` 使用。 |
@@ -147,11 +150,11 @@ export function Layout() {
 |---|---|
 | `ui-card` | 卡片（手機滿版，≥768px 置中、圓角、720px）。裡面的 `h1`、`h2`、`p`、`a`、`code`、`mark` 都有預設樣式 |
 | `ui-btn`、`ui-btn-primary`、`ui-btn-warning`、`ui-btn-danger`、`ui-btn-block`、`ui-actions` | 按鈕、滿寬按鈕與一排按鈕 |
-| `ui-select`、`ui-input`、`ui-switch`、`ui-segmented`、`ui-field` | 選單、輸入框、開關、分段切換器、表單欄位 |
+| `ui-select`、`ui-input`、`ui-switch`、`ui-segmented`、`ui-field`、`ui-chip-select` | 選單、輸入框（含 `textarea`、日期／時間輸入）、開關、分段切換器、表單欄位、多選膠囊群組 |
 | `ui-spinner`、`ui-progress` | 載入轉圈、水平進度條 |
 | `ui-msg`、`ui-msg-ok`、`ui-msg-err` | 操作結果訊息（先預留一行高度） |
 | `ui-list`、`ui-list-inset` | App 列表與 iOS 內縮圓角分組列表 |
-| `ui-tab` | 放在 `TabBar` 裡的連結樣式（自動吃 `aria-current="page"` 或 `.active`） |
+| `ui-tab`、`ui-tab-action`、`ui-sidenav`、`ui-menu` | `TabBar` 連結與中間操作按鈕、桌面側欄、下拉選單 |
 | `ui-rows`（`ui-rows-key`、`ui-rows-text`） | 整列可點的列表：`<ul class="ui-rows"><li><a>…</a></li></ul>` |
 | `ui-dl` | 名稱／值清單：手機上下排，≥768px 左右兩欄 |
 | `ui-muted`、`ui-loading` | 次要文字 |

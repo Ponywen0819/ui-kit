@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react'
 import { InsideSwipeRowContext } from './List.js'
 
 export type SwipeTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
@@ -22,6 +22,9 @@ const ACTION_WIDTH = 88
 const DIRECTION_THRESHOLD = 8
 const OPEN_THRESHOLD = 40
 const FULL_SWIPE_THRESHOLD = 180
+
+// 同一時間只允許一列滑開，記錄目前開著那一列的收合函式
+let openRowClose: (() => void) | null = null
 
 interface SwipeDragState {
   pointerId: number
@@ -62,13 +65,35 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
     if (hasEnd) syncInert(endActionsRef.current, openSide === 'end')
   }, [openSide, hasStart, hasEnd])
 
-  const close = () => {
+  const closeSelf = useCallback(() => {
     setOpenSide(null)
     setOffset(0)
+  }, [])
+
+  const close = () => {
+    if (openRowClose === closeSelf) openRowClose = null
+    closeSelf()
   }
+
+  const open = (side: 'start' | 'end') => {
+    if (openRowClose && openRowClose !== closeSelf) openRowClose()
+    openRowClose = closeSelf
+    setOpenSide(side)
+    setOffset(side === 'start' ? ACTION_WIDTH : -ACTION_WIDTH)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (openRowClose === closeSelf) openRowClose = null
+    }
+  }, [closeSelf])
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.isPrimary === false || e.button > 0) return
+    if (openRowClose && openRowClose !== closeSelf) {
+      openRowClose()
+      openRowClose = null
+    }
     swallowClickRef.current = false
     const baseOffset = openSide === 'start' ? ACTION_WIDTH : openSide === 'end' ? -ACTION_WIDTH : 0
     dragRef.current = {
@@ -125,8 +150,7 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
         close()
         start.onTrigger()
       } else if (raw >= OPEN_THRESHOLD) {
-        setOpenSide('start')
-        setOffset(ACTION_WIDTH)
+        open('start')
       } else {
         close()
       }
@@ -135,8 +159,7 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
         close()
         end.onTrigger()
       } else if (Math.abs(raw) >= OPEN_THRESHOLD) {
-        setOpenSide('end')
-        setOffset(-ACTION_WIDTH)
+        open('end')
       } else {
         close()
       }
