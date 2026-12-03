@@ -1,6 +1,6 @@
 {
   "name": "@ponywen0819/ui-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "行動優先、可及性優先的 React 介面元件與設計 token：淺色／深色主題、兩欄閱讀版面、目錄與 scroll-spy。預設文案為繁體中文。",
   "type": "module",

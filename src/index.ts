@@ -1,4 +1,5 @@
 // 樣式另外引入：import '@ponywen0819/ui-kit/styles.css'
+export { BREAKPOINTS, mediaUp, type Breakpoint } from './breakpoints.js'
 export { AppShell, type AppShellProps } from './components/AppShell.js'
 export { Banner, type BannerProps, type BannerTone } from './components/Banner.js'
 export { Button, buttonClass, type ButtonProps, type ButtonVariant } from './components/Button.js'

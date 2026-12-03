@@ -2,6 +2,8 @@
 
 /* 標頭列：卡片底色、下緣一條細線，滿版（卡片才受 --content-w 限制） */
 .ui-header {
+  /* 標頭底色延伸到瀏海下，內容從安全區下方開始 */
+  padding-top: var(--safe-top);
   background: var(--card);
   border-bottom: 1px solid var(--rule);
 }
@@ -17,11 +19,11 @@
   display: flex;
   flex-wrap: wrap; /* 窄到 320px 也放不下時寧可換行，也不要撐出水平捲軸 */
   align-items: center;
-  /* 寬度與左右 padding 跟 .ui-card 一致，站名與連結才會對齊卡片的內文欄 */
+  /* 寬度與左右 padding 跟 .ui-card 一致，並加上左右 safe-area 閃開橫向瀏海 */
   box-sizing: border-box;
   max-width: var(--content-w);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
   font-size: var(--fs-body);
 }
 .ui-brand {
@@ -55,7 +57,8 @@
 }
 
 .ui-page {
-  padding: var(--page-pad-y) var(--page-pad-x);
+  /* 底部加上 --safe-bottom，捲到底時不被 home indicator 蓋住 */
+  padding: var(--page-pad-y) var(--page-pad-x) calc(var(--page-pad-y) + var(--safe-bottom));
 }
 
 .ui-card {
@@ -63,7 +66,8 @@
   box-sizing: border-box;
   max-width: var(--content-w);
   margin: 0 auto;
-  padding: var(--card-pad-y) var(--gutter);
+  /* 左右加上 safe-area，橫向螢幕時內文不會被瀏海切到 */
+  padding: var(--card-pad-y) calc(var(--gutter) + var(--safe-right)) var(--card-pad-y) calc(var(--gutter) + var(--safe-left));
   background: var(--card);
   border-radius: var(--card-radius);
 }
@@ -108,7 +112,8 @@
 /* 橫幅：標頭下方一條，內容跟卡片的內文欄對齊。顏色寫死，亮暗主題都夠對比 */
 .ui-banner {
   box-sizing: border-box;
-  padding: 8px var(--gutter);
+  /* 左右加上 safe-area，橫向時文字與按鈕不被瀏海遮住 */
+  padding: 8px calc(var(--gutter) + var(--safe-right)) 8px calc(var(--gutter) + var(--safe-left));
   font-size: var(--fs-small);
   text-align: center;
 }

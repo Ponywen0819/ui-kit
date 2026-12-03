@@ -22,8 +22,9 @@ body {
 /* 「跳到主要內容」：平常在畫面外，Tab 到它才出現在左上角 */
 .ui-skip-link {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  /* 出現時閃開上方與左側的瀏海 */
+  top: calc(8px + var(--safe-top));
+  left: calc(8px + var(--safe-left));
   z-index: 100;
   padding: 8px 12px;
   border: 2px solid var(--link);

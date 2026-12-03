@@ -19,9 +19,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.1.0/ponywen0819-ui-kit-0.1.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.2.0/ponywen0819-ui-kit-0.2.0.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.1.0/ponywen0819-ui-kit-0.1.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.2.0/ponywen0819-ui-kit-0.2.0.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
@@ -144,7 +144,34 @@ export function Layout() {
 
 改了 `--card` 或 `--page` 的話，`themeInit({ barColors })` 也要給同樣的顏色，狀態列顏色才會一致。
 
-斷點寫死在 CSS 裡：768px（平板）、1024px（桌機，標頭開始 sticky）、1100px（兩欄，同 `READER_MIN_WIDTH`）。
+### 語意色 token
+
+四組語意色都保證淺深色對比至少 4.5:1。每組三個變數：base 是字、外框或實心底，`-soft` 是淡底（上面放 base 色的字），`on-` 是實心 base 底上的反白字。
+
+| 組別 | base | 淡底（`-soft`） | 反白字（`on-`） | 用途 |
+|---|---|---|---|---|
+| primary | `--primary` | `--primary-soft` | `--on-primary` | 連結、主要按鈕、選中狀態 |
+| success | `--success` | `--success-soft` | `--on-success` | 成功狀態、完成提示 |
+| warning | `--warning` | `--warning-soft` | `--on-warning` | 警告、提醒 |
+| danger | `--danger` | `--danger-soft` | `--on-danger` | 錯誤、危險操作 |
+
+v0.1 的舊名稱仍可用，都是別名：`--link`／`--link-soft`／`--on-link` 指向 `--primary*`，`--ok` 指向 `--success`，`--warn` 指向 `--warning`。v0.2 起 `--danger` 淺色從 `#dc2626` 加深為 `#c81e1e`，確保在頁面與淡底上都達 4.5:1。
+
+### Safe-area
+
+提供四個 token：`--safe-top`、`--safe-right`、`--safe-bottom`、`--safe-left`（對應 `env(safe-area-inset-*, 0px)`）。
+
+- `AppShell` 已經自動閃開安全區：標頭上方、卡片與標頭／橫幅左右、頁面底部、以及「跳到主要內容」。
+- 自己寫的固定定位元素（例如底部 tab bar）要自己加上 `var(--safe-bottom)` 等對應變數。
+- `index.html` 的 `<meta name="viewport">` 要加上 `viewport-fit=cover` 才會生效，沒加時四個變數都是 `0px`。
+
+### 斷點
+
+CSS 斷點寫死在樣式裡：768px（平板）、1024px（桌機，標頭開始 sticky）、1100px（兩欄，同 `READER_MIN_WIDTH`）。JS 端匯出同一組常數 `BREAKPOINTS` 與輔助函式 `mediaUp`，例如 `window.matchMedia(mediaUp('desktop'))`。
+
+## 瀏覽器支援
+
+深淺色靠 CSS `light-dark()`，需要 Safari／iOS 17.5 以上、Chrome 123 以上、Firefox 120 以上；更舊的瀏覽器顏色會整個失效。
 
 ## 開發
 
@@ -152,6 +179,13 @@ export function Layout() {
 npm install
 npm run check   # lint、typecheck、test、build，再把 tarball 裝進 React 18／19 的空專案做型別檢查（要連網）
 ```
+
+### 邊改 kit 邊在別的專案試
+
+1. 在 kit 執行 `npm run build`（每次改完都要重跑，消費端讀的是 `dist/`）。
+2. 在消費端用本機連結安裝：`pnpm add link:../ui-kit`（或 `npm install ../ui-kit`）。
+3. 因為是 symlink，kit 自己 `node_modules` 裡的 React 會被解析進來而出現兩份 React（hooks 報錯）；在消費端的 `vite.config` 加上 `resolve: { dedupe: ['react', 'react-dom'] }`。
+4. 試完後改回 Release tarball 網址再 commit lockfile。
 
 發版：
 

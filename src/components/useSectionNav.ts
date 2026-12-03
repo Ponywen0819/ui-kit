@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { BREAKPOINTS } from '../breakpoints.js'
 
 /** 兩欄版面的斷點（styles/reader.css 用同一個值）。 */
-export const READER_MIN_WIDTH = 1100
+export const READER_MIN_WIDTH = BREAKPOINTS.reader
 
 /** 現在是不是兩欄版面。沒有 matchMedia（jsdom）時當作寬螢幕，鍵盤切換才測得到。 */
 export const isReaderWide = () => window.matchMedia?.(`(min-width: ${READER_MIN_WIDTH}px)`).matches ?? true
