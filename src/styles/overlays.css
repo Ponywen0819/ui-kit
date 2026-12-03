@@ -1,0 +1,278 @@
+/* Overlay 系統：背景遮罩、Toast、ActionSheet、Confirm、Sheet／Dialog */
+
+.ui-overlay-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+}
+.ui-overlay-bottom {
+  align-items: flex-end;
+}
+.ui-overlay-center {
+  align-items: center;
+  padding: 16px;
+}
+
+.ui-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Toast 容器：不吃點擊，讓背後頁面照常操作；帶 data-ui-overlay-keep 不受 modal inert 影響 */
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ui-toast-stack {
+  position: fixed;
+  left: 50%;
+  z-index: 1100;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(480px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.ui-toast-top {
+  top: calc(var(--safe-top) + 8px);
+}
+.ui-toast-bottom {
+  bottom: var(--ui-toast-bottom, calc(var(--safe-bottom) + 16px));
+}
+.ui-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--heading);
+  color: var(--card);
+  font-size: var(--fs-control);
+  line-height: 1.4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  pointer-events: auto;
+  animation: ui-toast-in 0.18s ease-out;
+}
+.ui-toast-success {
+  background: var(--success);
+  color: var(--on-success);
+}
+.ui-toast-warning {
+  background: var(--warning);
+  color: var(--on-warning);
+}
+.ui-toast-danger {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.ui-toast-action {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ActionSheet：手機貼底 iOS 卡片群組，平板以上置中寬 400px */
+@keyframes ui-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.ui-action-sheet {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: calc(100% - 16px);
+  max-width: 480px;
+  margin: 0 8px calc(var(--safe-bottom) + 8px);
+  animation: ui-sheet-up 0.2s ease-out;
+}
+.ui-action-group {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--card);
+}
+.ui-action-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+}
+.ui-action-header {
+  font-size: var(--fs-control);
+  font-weight: 600;
+  color: var(--heading);
+}
+.ui-action-subheader {
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.ui-action {
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+.ui-action:first-child {
+  border-top: 0;
+}
+.ui-action-destructive {
+  color: var(--danger);
+}
+.ui-action-cancel {
+  font-weight: 600;
+}
+
+/* Confirm：置中卡片，寬度上限 320px */
+.ui-confirm {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+.ui-confirm-title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  color: var(--heading);
+}
+.ui-confirm-message {
+  margin: 8px 0 0;
+  font-size: var(--fs-control);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ui-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Sheet／Dialog：手機貼底可調高度，桌面或 dialog 模式置中 */
+.ui-sheet {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 12px 12px 0 0;
+  background: var(--card);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.18);
+  animation: ui-sheet-up 0.22s ease-out;
+  transition: height 0.2s ease, transform 0.2s ease;
+}
+.ui-sheet-large {
+  height: 88dvh;
+}
+.ui-sheet-full {
+  height: calc(100dvh - var(--safe-top) - 8px);
+}
+.ui-dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100vw - 32px);
+  max-height: 85dvh;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+  animation: ui-sheet-up 0.18s ease-out;
+}
+.ui-sheet-dialog {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  outline: none;
+}
+.ui-sheet-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.ui-sheet-handle-bar {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--control-border);
+}
+.ui-sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--safe-bottom);
+}
+/* 放在 sheet 或 dialog 裡的頁頂標題列不在螢幕瀏海下，清掉 safe-area 的上方與左右 padding */
+.ui-sheet .ui-page-header,
+.ui-dialog .ui-page-header {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+@media (min-width: 768px) {
+  .ui-action-sheet {
+    width: 400px;
+    margin: auto;
+  }
+  .ui-overlay-bottom:has(.ui-action-sheet) {
+    align-items: center;
+  }
+  .ui-sheet {
+    max-width: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast,
+  .ui-action-sheet,
+  .ui-sheet,
+  .ui-dialog {
+    animation: none;
+    transition: none;
+  }
+}
