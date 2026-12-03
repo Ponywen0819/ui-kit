@@ -554,3 +554,61 @@ describe('Page：下拉更新不和 iOS 回彈疊在一起', () => {
     expect(container.querySelector('.ui-app-content')).not.toHaveClass('ui-app-content-refresh')
   })
 })
+
+describe('setPointerCapture 失敗也不中斷拖曳', () => {
+  const original = Element.prototype.setPointerCapture
+  afterEach(() => {
+    Element.prototype.setPointerCapture = original
+  })
+  const errors: unknown[] = []
+  const onError = (e: ErrorEvent) => {
+    errors.push(e.error)
+    e.preventDefault()
+  }
+  afterEach(() => {
+    window.removeEventListener('error', onError)
+    errors.length = 0
+  })
+  const throwing = () => {
+    window.addEventListener('error', onError)
+    Element.prototype.setPointerCapture = () => {
+      throw new DOMException('No active pointer with the given id is found.', 'NotFoundError')
+    }
+  }
+
+  it('SwipeRow 照樣滑開', () => {
+    throwing()
+    render(
+      <ul>
+        <SwipeRow end={{ label: '刪除', onTrigger: () => {} }}>
+          <ListItem title="A" onClick={() => {}} />
+        </SwipeRow>
+      </ul>,
+    )
+    const el = screen.getByRole('button', { name: 'A' })
+    fireEvent.pointerDown(el, { clientX: 200, clientY: 100, pointerId: 9, isPrimary: true })
+    fireEvent.pointerMove(el, { clientX: 165, clientY: 100, pointerId: 9, isPrimary: true })
+    fireEvent.pointerMove(el, { clientX: 130, clientY: 100, pointerId: 9, isPrimary: true })
+    fireEvent.pointerUp(el, { clientX: 130, clientY: 100, pointerId: 9, isPrimary: true })
+    expect(el.closest('.ui-swipe')).toHaveAttribute('data-open', 'end')
+    expect(errors).toEqual([])
+  })
+
+  it('Sheet 照樣能往下拖關閉', async () => {
+    throwing()
+    const onClose = vi.fn()
+    render(
+      <Sheet open label="表單" onClose={onClose}>
+        <p>內容</p>
+      </Sheet>,
+      { wrapper: Wrap },
+    )
+    const handle = screen.getByRole('button', { name: /展開|收合/ })
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 9 })
+    fireEvent.pointerMove(handle, { clientY: 180, pointerId: 9 })
+    fireEvent.pointerMove(handle, { clientY: 260, pointerId: 9 })
+    fireEvent.pointerUp(handle, { clientY: 260, pointerId: 9 })
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+    expect(errors).toEqual([])
+  })
+})
