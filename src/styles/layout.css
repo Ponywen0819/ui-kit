@@ -1,10 +1,10 @@
 /* AppShell：標頭、橫幅、卡片 */
 
-/* 標頭列：卡片底色、下緣一條細線，滿版（卡片才受 --content-w 限制） */
+/* 標頭列：和頁面同色、下緣一條細線，滿版（內容才受 --content-w 限制） */
 .ui-header {
   /* 標頭底色延伸到瀏海下，內容從安全區下方開始 */
   padding-top: var(--safe-top);
-  background: var(--card);
+  background: var(--page);
   border-bottom: 1px solid var(--rule);
 }
 /* 桌機：捲動時標頭蓋在卡片上面；手機直向高度寶貴，不黏 */
@@ -19,16 +19,17 @@
   display: flex;
   flex-wrap: wrap; /* 窄到 320px 也放不下時寧可換行，也不要撐出水平捲軸 */
   align-items: center;
+  min-height: 44px; /* 沒有連結時標頭一樣高 */
   /* 寬度與左右 padding 跟 .ui-card 一致，並加上左右 safe-area 閃開橫向瀏海 */
   box-sizing: border-box;
   max-width: var(--content-w);
   margin: 0 auto;
   padding: 0 calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
-  font-size: var(--fs-body);
+  font-size: 15px;
 }
 .ui-brand {
-  margin-right: 12px;
-  font-weight: 700;
+  margin-right: 20px;
+  font: 700 21px/1 var(--serif);
   color: var(--heading);
 }
 /* 站名常是回首頁的連結：不要變成藍色底線 */
@@ -42,11 +43,16 @@
   /* 觸控目標至少 44px 高；水平 padding 讓相鄰連結的點擊區不互相擠壓 */
   min-height: 44px;
   padding: 0 12px;
-  color: var(--link);
+  color: var(--muted);
   text-decoration: none;
 }
+.ui-header-nav > a:hover {
+  color: var(--heading);
+}
 .ui-header-nav > a[aria-current='page'] {
+  color: var(--heading);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--heading);
 }
 /* 推到導覽列右端 */
 .ui-header-end {
@@ -55,6 +61,29 @@
   gap: 8px;
   margin-left: auto;
 }
+.ui-header .ui-select {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.ui-header .ui-select:hover {
+  border-color: var(--control-border);
+}
+/* 手機有導覽連結時：站名與右端一列、連結平分下一列 */
+@media (max-width: 767px) {
+  .ui-header-nav:has(> a)::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+  }
+  .ui-header-nav > a {
+    order: 2;
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+}
 
 .ui-page {
   /* 底部加上 --safe-bottom，捲到底時不被 home indicator 蓋住 */
@@ -62,19 +91,18 @@
 }
 
 .ui-card {
-  /* --content-w 是含 padding 的卡片總寬：不加 border-box 的話，720px 會變成內文 720px、卡片 800px */
+  /* 名字沿用舊版：現在是直接放在頁面上的內容欄，沒有底色與圓角 */
   box-sizing: border-box;
   max-width: var(--content-w);
   margin: 0 auto;
   /* 左右加上 safe-area，橫向螢幕時內文不會被瀏海切到 */
   padding: var(--card-pad-y) calc(var(--gutter) + var(--safe-right)) var(--card-pad-y) calc(var(--gutter) + var(--safe-left));
-  background: var(--card);
-  border-radius: var(--card-radius);
 }
 
 /* 卡片裡的文字（兩欄版面的右欄也是卡片） */
 :where(.ui-card, .ui-reader-body) h1 {
   margin: 0;
+  font-family: var(--serif);
   font-size: var(--fs-h1);
   line-height: 1.3;
   color: var(--heading);
@@ -82,11 +110,13 @@
 :where(.ui-card, .ui-reader-body) h2 {
   margin: 28px 0 12px;
   padding-bottom: 6px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--serif);
   font-size: var(--fs-h2);
   color: var(--heading);
 }
 :where(.ui-card, .ui-reader-body) p {
+  max-width: var(--measure);
   margin: 14px 0 6px;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
@@ -99,7 +129,7 @@
 :where(.ui-card, .ui-reader-body) code {
   font-family: var(--mono);
   font-size: 13px;
-  background: var(--page);
+  background: var(--rule);
   padding: 1px 4px;
   border-radius: 3px;
 }

@@ -26,14 +26,17 @@
   text-decoration: none;
 }
 .ui-rows > li > a:hover {
-  background: var(--link-soft);
+  color: var(--link);
+}
+.ui-rows > li > a:hover > * {
+  color: inherit;
 }
 .ui-rows-key {
-  color: var(--link);
+  color: var(--heading);
   font-weight: 600;
 }
 .ui-rows-text {
-  color: var(--muted);
+  color: var(--text);
   overflow-wrap: anywhere; /* 常有英文長字串／網址，在自己那一行內強制斷行 */
 }
 /* ≥768px：key 固定寬度欄、text 在右，兩者以文字基線對齊 */
@@ -72,5 +75,112 @@
   }
   .ui-dl dd + dt {
     margin-top: 0;
+  }
+}
+/* 橫排狀態：每組名稱在上、值在下（≥768px；手機同 .ui-dl） */
+@media (min-width: 768px) {
+  .ui-dl-strip {
+    grid-template-rows: auto auto;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 2px 48px;
+  }
+  .ui-dl-strip dt {
+    font-size: var(--fs-small);
+  }
+  .ui-dl-strip dd {
+    max-width: 26em;
+    font-size: 17px;
+  }
+}
+
+/* 資料表：第一欄靠左、數字靠右；太寬時在 .ui-table-wrap 裡捲，頁面本身不捲 */
+.ui-table-wrap {
+  overflow-x: auto;
+  margin: 8px 0 16px;
+}
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-control);
+  font-variant-numeric: tabular-nums;
+}
+.ui-table th,
+.ui-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-table :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.ui-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.ui-table thead th {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.ui-table tbody th {
+  font-weight: 500;
+}
+
+/* 比例條＋百分比（Meter） */
+.ui-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-meter-track {
+  flex: none;
+  width: 72px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+.ui-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.ui-meter-text {
+  min-width: 2.9em;
+  text-align: right;
+}
+
+/* 頁內分頁籤（Tabs）：放 router 的 NavLink，目前頁靠 aria-current */
+.ui-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 8px 0 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.ui-tabs > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: -1px; /* 選中的底線蓋在分隔線上 */
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.ui-tabs > a:hover {
+  color: var(--heading);
+}
+.ui-tabs > a[aria-current='page'] {
+  border-bottom-color: var(--heading);
+  color: var(--heading);
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .ui-tabs > a {
+    min-height: 44px;
   }
 }

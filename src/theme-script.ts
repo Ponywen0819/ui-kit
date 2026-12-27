@@ -11,11 +11,11 @@ export interface SchemeColors {
   dark: string
 }
 
-/** 頁首底色（styles/tokens.css 的 --card）：裝成 App 時狀態列／標題列的顏色。 */
-export const BAR_COLORS: SchemeColors = { light: '#ffffff', dark: '#1f2937' }
-
 /** 頁面底色（styles/tokens.css 的 --page）：PWA manifest 的 background_color 可用。 */
-export const PAGE_COLORS: SchemeColors = { light: '#f3f4f6', dark: '#0b0f19' }
+export const PAGE_COLORS: SchemeColors = { light: '#f5f5f3', dark: '#151617' }
+
+/** 頁首底色，和頁面同色：裝成 App 時狀態列／標題列的顏色。 */
+export const BAR_COLORS: SchemeColors = PAGE_COLORS
 
 export interface ThemeScriptOptions {
   /** localStorage 的鍵，預設 `theme`；要和 ThemeSelect／setTheme 用同一個 */

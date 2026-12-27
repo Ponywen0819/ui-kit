@@ -65,7 +65,7 @@ describe('themeInitScript', () => {
 describe('JS 常數與 tokens.css 一致', () => {
   const css = readFileSync('src/styles/tokens.css', 'utf8') // vitest 的工作目錄是專案根目錄
   it.each([
-    ['--card', BAR_COLORS],
+    ['--page', BAR_COLORS],
     ['--page', PAGE_COLORS],
   ] as const)('%s', (name, colors) => {
     expect(css).toContain(`${name}: light-dark(${colors.light}, ${colors.dark});`)

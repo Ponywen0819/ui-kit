@@ -66,23 +66,10 @@
     display: none;
   }
 
-  /* 卡片在兩欄版面只是容器：寬度放到 --reader-w，白底改由右欄承擔。
-     哪幾頁是兩欄由 AppShell 的 layout 決定（不看內容），所以載入中、出錯時外框也一樣 */
-  .ui-app[data-layout='reader'] .ui-card {
-    max-width: var(--reader-w);
-    padding: 0;
-    background: transparent;
-    border-radius: 0;
-  }
-  /* 標頭內容跟著放寬、貼齊左欄左緣，不然站名與連結會縮在中間 720px 那一欄 */
-  .ui-app[data-layout='reader'] .ui-header-nav {
-    max-width: var(--reader-w);
-    padding: 0;
-  }
   .ui-reader {
     display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    column-gap: 24px;
+    grid-template-columns: var(--reader-side-w) minmax(0, 1fr);
+    column-gap: var(--reader-gap);
     align-items: start;
   }
 
@@ -107,7 +94,7 @@
     list-style: none;
   }
   .ui-toc .ui-toc-title {
-    margin: 16px 0 4px 10px;
+    margin: 20px 0 4px;
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
@@ -116,11 +103,11 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 14px;
+    padding: 5px 0 5px 12px;
+    border-left: 2px solid var(--rule);
+    font-size: 13.5px;
     line-height: 1.45;
-    color: var(--text);
+    color: var(--muted);
     text-decoration: none;
   }
   /* 標題常很長：最多 2 行，全文在 title 屬性裡 */
@@ -131,13 +118,12 @@
     overflow: hidden;
   }
   .ui-toc a:hover {
-    background: var(--rule);
+    color: var(--heading);
   }
   .ui-toc a[aria-current='true'] {
-    background: var(--card);
-    box-shadow: inset 3px 0 0 var(--link);
+    border-left-color: var(--link);
     font-weight: 600;
-    color: var(--link);
+    color: var(--heading);
   }
   /* 次要資訊不跟著目前項變色變粗 */
   .ui-toc a[aria-current='true'] .ui-toc-meta {
@@ -145,12 +131,8 @@
     color: var(--muted);
   }
 
-  /* 右欄：就是卡片，一整頁往下捲 */
-  .ui-reader-body {
-    box-sizing: border-box;
-    padding: var(--card-pad-y) var(--gutter);
-    background: var(--card);
-    border-radius: var(--card-radius);
+  .ui-reader-side h1 {
+    font-size: 30px;
   }
   /* 列表與第一段的上邊距是留給上面的 h1 的；桌機的 h1 在左欄，不再多空一段 */
   .ui-reader-body > .ui-rows,

@@ -179,7 +179,7 @@ button.ui-item-main:focus-visible {
   padding-top: var(--safe-top);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
-  background: var(--card);
+  background: var(--page);
   border-bottom: 1px solid var(--rule);
 }
 .ui-page-header-row {
