@@ -55,6 +55,9 @@
     sans-serif;
   --mono: Menlo, Consolas, monospace;
 
+  /* 動畫曲線：起步快、收尾柔，給進場與跟手後歸位用；退場維持 ease-in */
+  --ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* 瀏海／圓角／home indicator 閃避距離（需搭配 viewport-fit=cover 才有值，否則為 0px） */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
