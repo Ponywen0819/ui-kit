@@ -62,8 +62,8 @@ describe('狀態列顏色（theme-color）', () => {
   const metas = () => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.media, m.content])
   const addMetas = () => {
     for (const [media, content] of [
-      ['(prefers-color-scheme: light)', '#ffffff'],
-      ['(prefers-color-scheme: dark)', '#1f2937'],
+      ['(prefers-color-scheme: light)', '#f5f5f3'],
+      ['(prefers-color-scheme: dark)', '#151617'],
     ]) {
       const meta = document.createElement('meta')
       meta.name = 'theme-color'
@@ -78,18 +78,18 @@ describe('狀態列顏色（theme-color）', () => {
     addMetas()
     setTheme('dark')
     expect(metas()).toEqual([
-      ['(prefers-color-scheme: light)', '#1f2937'],
-      ['(prefers-color-scheme: dark)', '#1f2937'],
+      ['(prefers-color-scheme: light)', '#151617'],
+      ['(prefers-color-scheme: dark)', '#151617'],
     ])
     setTheme('light')
     expect(metas()).toEqual([
-      ['(prefers-color-scheme: light)', '#ffffff'],
-      ['(prefers-color-scheme: dark)', '#ffffff'],
+      ['(prefers-color-scheme: light)', '#f5f5f3'],
+      ['(prefers-color-scheme: dark)', '#f5f5f3'],
     ])
     setTheme('auto')
     expect(metas()).toEqual([
-      ['(prefers-color-scheme: light)', '#ffffff'],
-      ['(prefers-color-scheme: dark)', '#1f2937'],
+      ['(prefers-color-scheme: light)', '#f5f5f3'],
+      ['(prefers-color-scheme: dark)', '#151617'],
     ])
   })
 

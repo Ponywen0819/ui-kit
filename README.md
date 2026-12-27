@@ -4,13 +4,14 @@
 
 設計原則：
 
-- **行動優先**：預設樣式就是手機（卡片滿版貼邊），斷點只往上加。觸控裝置上，按鈕、選單、輸入框都至少 44px 高，字級 16px（避免 iOS 自動放大）。
+- **報紙式外觀**：標題用宋體、內文用黑體，內容直接放在頁面上不包卡片；強調色只給可以操作的東西。
+- **行動優先**：預設樣式就是手機，斷點只往上加。觸控裝置上，按鈕、選單、輸入框都至少 44px 高，字級 16px（避免 iOS 自動放大）。
 - **可及性**：
   - 全站有一致的 `:focus-visible` 外框，也有「跳到主要內容」。
   - 控制項外框對比 3:1，常駐的 `role=status` 橫幅會被輔助科技唸出來。
   - 目錄跳轉時焦點會跟著移過去。
 - **淺色／深色**：用 CSS `light-dark()` 實作。可以跟著系統，也可以固定淺色或深色。繪製前就套好主題，不會閃一下；裝成 App 時狀態列顏色也會跟著換。
-- **中文長文**：行高 1.8，內文欄 720px（一行約 40 個全形字）。
+- **中文長文**：行高 1.8，段落最寬 45em（`--measure`）。
 - **不綁 router**：導覽連結由你自己放（react-router v5／v6／v7、Ionic 都可以）。
 - **React 18、19 都支援**：CI 兩個版本都會跑。
 
@@ -19,9 +20,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.4.0/ponywen0819-ui-kit-0.4.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.5.0/ponywen0819-ui-kit-0.5.0.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.4.0/ponywen0819-ui-kit-0.4.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.5.0/ponywen0819-ui-kit-0.5.0.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
@@ -64,7 +65,7 @@ export default defineConfig({ plugins: [react(), themeInit()] })
 - 在 `<head>` 最前面插入兩個 `theme-color`（淺色、深色），最後面插入 `<script src="/theme-init.js">`。用外部檔，所以 CSP `default-src 'self'` 不用放寬。
 - 如果 `index.html` 已經自己寫了 `theme-color`，就設 `themeInit({ themeColorMeta: false })`。
 
-PWA manifest 的顏色可以直接用 `BAR_COLORS.light`（標頭底色）和 `PAGE_COLORS.light`（頁面底色），這兩個也從 `@ponywen0819/ui-kit/vite` 匯出。
+PWA manifest 的顏色可以直接用 `BAR_COLORS.light`（標頭底色）和 `PAGE_COLORS.light`（頁面底色，v0.5 起兩者同色），這兩個也從 `@ponywen0819/ui-kit/vite` 匯出。
 
 沒用 Vite 的話，把 `node_modules/@ponywen0819/ui-kit/dist/theme-init.js` 複製到網站根目錄，在 `<head>` 用 `<script src>` 引入。`theme-color` 的 `<meta>` 要寫在它前面。
 
@@ -101,7 +102,7 @@ export function Layout() {
 | 匯出 | 用途 |
 |---|---|
 | `AppShell` | 整個 App 的外框：跳到主要內容、標頭導覽、橫幅、置中的卡片，內容區包在錯誤邊界裡。<br>`layout="reader"` 時改成兩欄（頁面自己用 `ReaderShell`）。`pageKey` 改變時內容區會重新掛載，錯誤畫面也一起清掉。<br>`end` 是導覽列最右邊的內容，預設是 `ThemeSelect`，傳 `null` 就不放。 |
-| `ReaderShell` | 寬度 ≥1100px 時的兩欄版面：左欄 sticky（標題、目錄），右欄是一路往下捲的卡片。窄螢幕時左欄會排在內文上面。 |
+| `ReaderShell` | 寬度 ≥1100px 時的兩欄版面：左欄 sticky（標題、目錄），右欄是一路往下捲的內文。窄螢幕時左欄會排在內文上面。 |
 | `Toc`、`MobileToc`、`TocList` | 目錄。`Toc` 是桌機左欄的目錄。`MobileToc` 是窄螢幕的收合目錄，點了會跳過去並收起來。每項可以帶 `meta`（靠右的次要資訊，例如份數）。 |
 | `useSectionNav(ids, rootRef, navRef)` | 目錄和內文的連動：目前項、點擊捲動、`#hash`、scroll-spy（只在兩欄時運作）。<br>內文每一段要帶 `data-unit="<id>"`，建議再加 `tabIndex={-1}`。組的小標帶 `data-unit-group`。<br>用 `#hash` 記錄位置，所以不適用 HashRouter。 |
 | `PageErrorBoundary` | 頁面出錯時只換掉內容區。lazy 分包載不到（例如新版 service worker 接手）時會說「網頁已更新」，並給「重新載入」按鈕。 |
@@ -115,6 +116,8 @@ export function Layout() {
 | `Field` | 表單欄位包裝：用 `useId` 自動把 `label`、`suffix`（單位後綴）、`hint`、`error`（`role="alert"`）串到內部控制項的 `id`／`aria-describedby`／`aria-invalid`。 |
 | `ChipSelect` | 多選膠囊按鈕群組（`role="group"`、`aria-pressed`），支援 `hinted`／`hintLabel` 顯示提醒圓點。 |
 | `MenuButton` | WAI-ARIA 下拉選單按鈕：支援方向鍵循環、Home／End、Esc 還焦點、Tab／點外面關閉與 `shortcut` 快捷鍵提示。 |
+| `Tabs` | 頁內分頁籤，每一籤是一個網址，裡面放 router 的 `NavLink`。不換網址的切換用 `SegmentedControl`。 |
+| `Meter` | 比例條加百分比（0–1，`null` 顯示「—」），放在資料表裡比較多列。 |
 | `Spinner`、`ProgressBar` | 載入轉圈（`role="status"`）與水平進度條（`role="progressbar"`，接受 0–1 比例與五種 `tone`）。 |
 | `OverlayProvider`、`useToast`、`useActionSheet`、`useConfirm` | 全站 overlay 系統：掛在 App 最外層，提供 toast（每位置最多 3 則、可帶復原按鈕）、iOS 風格 action sheet、確認對話框（`alertdialog`，預設焦點在取消）。 |
 | `Sheet` | 手機 bottom sheet（支援把手點擊與拖曳切換 `large`／`full` 或下拉關閉；內層標頭加 `data-sheet-drag` 也可拖曳）與桌面置中對話框（`presentation="dialog"`），`canClose` 可攔截關閉。<br>關閉時播退場動畫（`prefers-reduced-motion` 時直接移除），退場期間已解除 modal 行為並立刻還原焦點。 |
@@ -148,7 +151,7 @@ export function Layout() {
 
 | class | 樣子 |
 |---|---|
-| `ui-card` | 卡片（手機滿版，≥768px 置中、圓角、720px）。裡面的 `h1`、`h2`、`p`、`a`、`code`、`mark` 都有預設樣式 |
+| `ui-card` | 內容欄（置中，≥768px 最寬 1080px；名字沿用舊版，沒有底色）。裡面的 `h1`、`h2`、`p`、`a`、`code`、`mark` 都有預設樣式 |
 | `ui-btn`、`ui-btn-primary`、`ui-btn-warning`、`ui-btn-danger`、`ui-btn-block`、`ui-actions` | 按鈕、滿寬按鈕與一排按鈕 |
 | `ui-select`、`ui-input`、`ui-switch`、`ui-segmented`、`ui-field`、`ui-chip-select` | 選單、輸入框（含 `textarea`、日期／時間輸入）、開關、分段切換器、表單欄位、多選膠囊群組 |
 | `ui-spinner`、`ui-progress` | 載入轉圈、水平進度條 |
@@ -157,6 +160,8 @@ export function Layout() {
 | `ui-tab`、`ui-tab-action`、`ui-sidenav`、`ui-menu` | `TabBar` 連結與中間操作按鈕、桌面側欄、下拉選單 |
 | `ui-rows`（`ui-rows-key`、`ui-rows-text`） | 整列可點的列表：`<ul class="ui-rows"><li><a>…</a></li></ul>` |
 | `ui-dl` | 名稱／值清單：手機上下排，≥768px 左右兩欄 |
+| `ui-dl ui-dl-strip` | 橫排狀態：每組名稱在上、值在下 |
+| `ui-table`、`ui-table-wrap` | 資料表：第一欄靠左、數字靠右；太寬時在外層裡捲 |
 | `ui-muted`、`ui-loading` | 次要文字 |
 
 ## 自訂外觀
@@ -173,7 +178,7 @@ export function Layout() {
 }
 ```
 
-改了 `--card` 或 `--page` 的話，`themeInit({ barColors })` 也要給同樣的顏色，狀態列顏色才會一致。
+改了 `--page` 的話，`themeInit({ barColors })` 也要給同樣的顏色，狀態列顏色才會一致。
 
 ### 語意色 token
 
@@ -199,6 +204,15 @@ v0.1 的舊名稱仍可用，都是別名：`--link`／`--link-soft`／`--on-lin
 ### 斷點
 
 CSS 斷點寫死在樣式裡：768px（平板）、1024px（桌機，標頭開始 sticky）、1100px（兩欄，同 `READER_MIN_WIDTH`）。JS 端匯出同一組常數 `BREAKPOINTS` 與輔助函式 `mediaUp`，例如 `window.matchMedia(mediaUp('desktop'))`。
+
+## 從 v0.4 升到 v0.5
+
+元件的 API 沒有變，變的是預設外觀：
+
+- 強調色由藍改青綠，灰階改中性，淺色底改 `#f5f5f3`。
+- `AppShell` 的內容不再包卡片，寬度由 720px 改 1080px。要窄一點就覆寫 `--content-w`。
+- `--card-radius` 拿掉了；`BAR_COLORS` 改成和 `PAGE_COLORS` 同色。
+- 把舊的顏色寫死在自己專案裡的地方（例如 PWA manifest、測試）要一起改。
 
 ## 瀏覽器支援
 

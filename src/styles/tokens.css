@@ -9,18 +9,18 @@
  */
 :root {
   color-scheme: light dark;
-  --text: light-dark(#1f2937, #e5e7eb);
-  --heading: light-dark(#111827, #f9fafb);
-  --muted: light-dark(#6b7280, #9ca3af);
+  --text: light-dark(#26292c, #d6d8d9);
+  --heading: light-dark(#111315, #f4f4f3);
+  --muted: light-dark(#5e6368, #9ba0a5);
 
   /*
    * 語意色：base＝字／外框／實心底；-soft＝淡底，上面放 base 色的字；on-＝實心 base 底上的字。
    * 四組在兩種主題下，base 疊在 --card、--page、-soft 上，以及 on- 疊在 base 上，都有 4.5:1（tokens.test.ts 檢查）。
    */
   /* 主要：連結、主要按鈕、選中狀態 */
-  --primary: light-dark(#2563eb, #60a5fa);
-  --primary-soft: light-dark(#eff6ff, #172554);
-  --on-primary: light-dark(#ffffff, #0b1220);
+  --primary: light-dark(#0b666b, #6fc7c3);
+  --primary-soft: light-dark(#e1eeee, #1a3231);
+  --on-primary: light-dark(#ffffff, #0c1f1e);
   /* 成功 */
   --success: light-dark(#15803d, #4ade80);
   --success-soft: light-dark(#f0fdf4, #0f2a1a);
@@ -41,18 +41,20 @@
   --ok: var(--success);
   --warn: var(--warning);
 
-  --border: light-dark(#d1d5db, #374151);
+  --border: light-dark(#d0d2d0, #3a3e42);
   /* 按鈕、輸入框、選單的外框：要和底色有 3:1 的對比（WCAG 1.4.11），才看得出哪裡可以按、可以輸入 */
-  --control-border: light-dark(#8a919c, #6b7280);
-  --rule: light-dark(#e5e7eb, #2d3748);
-  /* --page、--card 改了的話，theme-script.ts 的 PAGE_COLORS、BAR_COLORS 也要一起改（狀態列顏色） */
-  --page: light-dark(#f3f4f6, #0b0f19);
-  --card: light-dark(#ffffff, #1f2937);
+  --control-border: light-dark(#7f8488, #73787d);
+  --rule: light-dark(#dfe0dd, #2b2e31);
+  /* --page、--card 改了的話，theme-script.ts 的 PAGE_COLORS（BAR_COLORS 同值） 也要一起改（狀態列顏色） */
+  --page: light-dark(#f5f5f3, #151617);
+  --card: light-dark(#ffffff, #1e2022);
   --callout-bg: light-dark(#fff7ed, #2a1d10);
   --callout-bar: light-dark(#f97316, #fb923c);
   --highlight: light-dark(#fde68a, #5c4a12);
   --font: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial,
     sans-serif;
+  /* 標題用；裝置沒有這些字型時退回系統襯線體 */
+  --serif: ui-serif, 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', PMingLiU, serif;
   --mono: Menlo, Consolas, monospace;
 
   /* 瀏海／圓角／home indicator 閃避距離（需搭配 viewport-fit=cover 才有值，否則為 0px） */
@@ -66,18 +68,20 @@
   --content-w: 100%;
   --gutter: 16px; /* 卡片左右 padding */
   --card-pad-y: 20px; /* 卡片上下 padding */
-  --card-radius: 0;
   --page-pad-x: 0; /* 卡片外圍留白（套在 .ui-page 上，標頭不受影響）；手機要讓卡片貼邊，所以左右為 0 */
   --page-pad-y: 0;
   --header-h: 45px; /* 標頭列高度（44px 連結＋1px 底線）：sticky 的左欄與捲動定位要閃開它 */
-  --reader-w: 1024px; /* 兩欄版面的總寬：左欄 280 ＋ 間距 24 ＋ 右欄 720 */
+  --reader-side-w: 236px; /* 兩欄版面的左欄與間距；總寬是 --content-w，右欄 720 */
+  --reader-gap: 60px;
+  --reader-w: var(--content-w);
+  --measure: 45em; /* 段落最寬：單欄頁很寬，行長不能跟著拉長 */
 
   /* 字級：手機 15px 起跳，≥768px 才放大，避免在小螢幕一行塞不下幾個字 */
   --fs-body: 15px;
   --fs-list: 15px; /* 列表內文 */
-  --fs-small: 12px; /* 資料來源、提示 */
+  --fs-small: 13px; /* 資料來源、提示 */
   --fs-control: 14px; /* 按鈕、選單 */
-  --fs-h1: 24px;
+  --fs-h1: 28px;
   --fs-h2: 18px;
   --lh-body: 1.8; /* 中文長文行高要比英文鬆：1.6 讀久了字會擠在一起 */
 }
@@ -89,27 +93,23 @@
   color-scheme: dark;
 }
 
-/* 平板：卡片置中、圓角、四邊留白加大；內文欄 720px（扣掉左右 40px 後每行約 40 個全形字） */
+/* 平板：內容置中，各頁同寬（換頁時標頭不會左右跳） */
 @media (min-width: 768px) {
   :root {
-    --content-w: 720px;
-    --gutter: 40px;
-    --card-pad-y: 40px;
-    --card-radius: 10px;
-    --page-pad-x: 24px;
+    --content-w: 1080px;
+    --gutter: 32px;
+    --card-pad-y: 0px;
     --page-pad-y: 24px;
     --fs-body: 16px;
     --fs-list: 16px;
-    --fs-small: 13px;
-    --fs-h1: 28px;
-    --fs-h2: 20px;
+    --fs-h1: 34px;
+    --fs-h2: 22px;
   }
 }
 
-/* 桌機：只加寬卡片外面的留白；--content-w 與 --gutter 不動，行長才不會隨螢幕無限拉長 */
+/* 桌機：上下留白加大 */
 @media (min-width: 1024px) {
   :root {
-    --page-pad-x: 32px;
     --page-pad-y: 40px;
   }
 }

@@ -29,8 +29,8 @@ export interface AppShellProps {
 }
 
 /**
- * 整個 App 的外框：跳到主要內容、標頭導覽（≥1024px sticky）、橫幅、置中的卡片，內容區有錯誤邊界。
- * 手機卡片滿版貼邊；≥768px 置中、圓角、內文欄 720px。
+ * 整個 App 的外框：跳到主要內容、標頭導覽（≥1024px sticky）、橫幅、置中的內容欄，內容區有錯誤邊界。
+ * 手機滿版貼邊；≥768px 置中，各頁同寬（--content-w）。
  */
 export function AppShell({
   brand,
