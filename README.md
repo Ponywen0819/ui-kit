@@ -2,6 +2,8 @@
 
 從 [newsletter-ops](https://github.com/Ponywen0819/newsletter-ops) 的晨報 PWA 抽出來的 React 介面元件與設計 token，讓其他專案不必每次重做一遍。
 
+做頁面前先看[設計指南](DESIGN.md)：什麼時候用哪個元件、顏色、字級與間距怎麼選。
+
 設計原則：
 
 - **報紙式外觀**：標題用宋體、內文用黑體，內容直接放在頁面上不包卡片；強調色只給可以操作的東西。
