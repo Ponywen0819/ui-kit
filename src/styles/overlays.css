@@ -15,10 +15,16 @@
   padding: 16px;
 }
 
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 .ui-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
+  animation: ui-fade-in 0.2s ease-out;
 }
 
 /* Toast 容器：不吃點擊，讓背後頁面照常操作；帶 data-ui-overlay-keep 不受 modal inert 影響 */
@@ -62,7 +68,7 @@
   line-height: 1.4;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   pointer-events: auto;
-  animation: ui-toast-in 0.18s ease-out;
+  animation: ui-toast-in 0.26s var(--ui-ease-out);
 }
 .ui-toast-success {
   background: var(--success);
@@ -109,7 +115,7 @@
   width: calc(100% - 16px);
   max-width: 480px;
   margin: 0 8px calc(var(--safe-bottom) + 8px);
-  animation: ui-sheet-up 0.2s ease-out;
+  animation: ui-sheet-up 0.3s var(--ui-ease-out);
 }
 .ui-action-group {
   overflow: hidden;
@@ -204,8 +210,8 @@
   border-radius: 12px 12px 0 0;
   background: var(--card);
   box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.18);
-  animation: ui-sheet-up 0.22s ease-out;
-  transition: height 0.2s ease, transform 0.2s ease;
+  animation: ui-sheet-up 0.3s var(--ui-ease-out);
+  transition: height 0.3s var(--ui-ease-out), transform 0.3s var(--ui-ease-out);
 }
 .ui-sheet-large {
   height: 88dvh;
@@ -223,7 +229,7 @@
   border-radius: 14px;
   background: var(--card);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
-  animation: ui-sheet-up 0.18s ease-out;
+  animation: ui-sheet-up 0.26s var(--ui-ease-out);
 }
 /* 退場動畫：sheet 往下滑出、dialog 與背景淡出，期間不攔截點擊 */
 .ui-sheet[data-state='closing'] {
@@ -293,6 +299,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ui-backdrop,
   .ui-toast,
   .ui-action-sheet,
   .ui-sheet,

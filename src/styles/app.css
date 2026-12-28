@@ -170,7 +170,7 @@ button.ui-item-main:focus-visible {
   position: relative;
   background: var(--card);
   touch-action: pan-y;
-  transition: transform 0.2s ease;
+  transition: transform 0.3s var(--ui-ease-out);
 }
 
 /* 頁頂標題列 */

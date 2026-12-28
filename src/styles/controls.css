@@ -20,6 +20,10 @@
   font-size: var(--fs-control);
   text-decoration: none; /* 連結套用 .ui-btn 時 */
   cursor: pointer;
+  transition: transform 0.15s var(--ui-ease-out);
+}
+.ui-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .ui-btn:disabled {
   cursor: wait;
@@ -139,7 +143,7 @@ textarea.ui-input {
   border-radius: 50%;
   background: var(--card);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease;
+  transition: transform 0.26s var(--ui-ease-out);
 }
 .ui-switch:checked {
   background: var(--success);
@@ -304,6 +308,12 @@ textarea.ui-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ui-btn {
+    transition: none;
+  }
+  .ui-btn:active:not(:disabled) {
+    transform: none;
+  }
   .ui-switch,
   .ui-switch::after {
     transition: none;

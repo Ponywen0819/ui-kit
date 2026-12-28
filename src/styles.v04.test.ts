@@ -79,3 +79,17 @@ describe('Sheet 退場動畫', () => {
     expect(reduced).toContain("[data-state='closing']")
   })
 })
+
+describe('動畫', () => {
+  it('背景遮罩淡入、按鈕有按壓回饋，減少動態效果時都關掉', () => {
+    const reduced = (src: string) => /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(src)?.[1] ?? ''
+    expect(overlays).toMatch(/\.ui-backdrop\s*\{[^}]*animation\s*:\s*ui-fade-in/)
+    expect(reduced(overlays)).toMatch(/^\s*\.ui-backdrop,/m)
+    expect(rulesFor(controls, '.ui-btn:active')).toMatch(/scale/)
+    expect(reduced(controls)).toMatch(/\.ui-btn:active[^{]*\{\s*transform\s*:\s*none/)
+  })
+
+  it('用到的 --ui-ease-out 有定義在 tokens.css', () => {
+    expect(css('tokens.css')).toMatch(/--ui-ease-out\s*:\s*cubic-bezier/)
+  })
+})
