@@ -22,9 +22,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.7.0/ponywen0819-ui-kit-0.7.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.7.1/ponywen0819-ui-kit-0.7.1.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.7.0/ponywen0819-ui-kit-0.7.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.7.1/ponywen0819-ui-kit-0.7.1.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
