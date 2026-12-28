@@ -1,6 +1,7 @@
 import type { ErrorInfo, MouseEvent, ReactElement, ReactNode } from 'react'
 import { ContentIdContext, CONTENT_ID, type AppLayout } from './content.js'
 import { PageErrorBoundary, type PageErrorLabels } from './PageErrorBoundary.js'
+import { SiteHeader } from './SiteHeader.js'
 import { ThemeSelect } from './ThemeSelect.js'
 
 export interface AppShellProps {
@@ -35,7 +36,7 @@ export interface AppShellProps {
 export function AppShell({
   brand,
   nav,
-  navLabel = '主選單',
+  navLabel,
   end,
   banners,
   layout = 'single',
@@ -62,13 +63,7 @@ export function AppShell({
         <a className="ui-skip-link" href={`#${contentId}`} onClick={skip}>
           {skipLinkLabel}
         </a>
-        <header className="ui-header">
-          <nav className="ui-header-nav" aria-label={navLabel}>
-            {brand != null && <span className="ui-brand">{brand}</span>}
-            {nav}
-            {endNode != null && endNode !== false && <div className="ui-header-end">{endNode}</div>}
-          </nav>
-        </header>
+        <SiteHeader brand={brand} nav={nav} navLabel={navLabel} end={endNode} />
         {banners}
         <div className="ui-page">
           {/* 兩欄版面的主要內容 id 由 ReaderShell 帶；單欄就是整張卡片 */}

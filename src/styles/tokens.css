@@ -77,6 +77,9 @@
   --reader-side-w: 236px; /* 兩欄版面的左欄與間距；總寬是 --content-w，右欄 720 */
   --reader-gap: 60px;
   --reader-w: var(--content-w);
+  --ui-row-x: 16px; /* App 列表、小標的左右內距；放在已經有留白的內容欄裡時是 0 */
+  --ui-surface: var(--page); /* 目前這一層的底色：頁面上是 --page，對話框裡是 --card */
+  --section-gap: 28px; /* 區塊與區塊之間（h2 上方） */
   --measure: 45em; /* 段落最寬：單欄頁很寬，行長不能跟著拉長 */
 
   /* 字級：手機 15px 起跳，≥768px 才放大，避免在小螢幕一行塞不下幾個字 */
@@ -103,6 +106,7 @@
     --gutter: 32px;
     --card-pad-y: 0px;
     --page-pad-y: 24px;
+    --section-gap: 48px;
     --fs-body: 16px;
     --fs-list: 16px;
     --fs-h1: 34px;
