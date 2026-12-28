@@ -37,6 +37,22 @@
   color: inherit;
   text-decoration: none;
 }
+/* 回入口網站：比站名小一級的灰字，後面一條斜線 */
+.ui-brand .ui-portal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 400 var(--fs-control) / 1 var(--font);
+  color: var(--muted);
+}
+.ui-brand .ui-portal:hover {
+  color: var(--heading);
+}
+.ui-portal::after {
+  content: '/';
+  margin: 0 8px;
+  color: var(--control-border);
+}
 .ui-header-nav > a {
   display: inline-flex;
   align-items: center;
