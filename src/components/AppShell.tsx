@@ -1,10 +1,12 @@
 import type { ErrorInfo, MouseEvent, ReactElement, ReactNode } from 'react'
 import { ContentIdContext, CONTENT_ID, type AppLayout } from './content.js'
 import { PageErrorBoundary, type PageErrorLabels } from './PageErrorBoundary.js'
-import { SiteHeader } from './SiteHeader.js'
+import { SiteHeader, type PortalLink } from './SiteHeader.js'
 import { ThemeSelect } from './ThemeSelect.js'
 
 export interface AppShellProps {
+  /** 入口網站的連結，放在站名前面（見 SiteHeader） */
+  portal?: PortalLink
   /** 站名（導覽列最左邊） */
   brand?: ReactNode
   /** 導覽連結：直接放 router 的 NavLink／Link（aria-current="page" 的那個會變粗） */
@@ -34,6 +36,7 @@ export interface AppShellProps {
  * 手機滿版貼邊；≥768px 置中，各頁同寬（--content-w）。
  */
 export function AppShell({
+  portal,
   brand,
   nav,
   navLabel,
@@ -63,7 +66,7 @@ export function AppShell({
         <a className="ui-skip-link" href={`#${contentId}`} onClick={skip}>
           {skipLinkLabel}
         </a>
-        <SiteHeader brand={brand} nav={nav} navLabel={navLabel} end={endNode} />
+        <SiteHeader portal={portal} brand={brand} nav={nav} navLabel={navLabel} end={endNode} />
         {banners}
         <div className="ui-page">
           {/* 兩欄版面的主要內容 id 由 ReaderShell 帶；單欄就是整張卡片 */}

@@ -22,9 +22,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.6.0/ponywen0819-ui-kit-0.6.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.7.0/ponywen0819-ui-kit-0.7.0.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.6.0/ponywen0819-ui-kit-0.6.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.7.0/ponywen0819-ui-kit-0.7.0.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
@@ -127,7 +127,7 @@ export function Layout() {
 | `SwipeRow` | 左右滑動列：支援 `start`／`end` 動作與 `fullSwipe` 一路滑到底直接觸發，關著時動作按鈕設 `inert` 與 `tabIndex=-1`；一次只開一列，按下或滑開別列時會自動收起已開的那列。 |
 | `Page`、`PageHeader`、`HeaderButton`、`BackButton` | 獨立捲動的 App 頁面（支援頂端下拉更新 `onRefresh`，啟用時自動加 `ui-app-content-refresh` 關掉 iOS 原生回彈）與頁標題列（宋體、靠左；有 `start` 時小一級；自動閃開 `safe-top`）。 |
 | `AppFrame`、`TabBar`、`TabBarAction` | 寬窄雙模式 App 主外框：窄螢幕為底部 `TabBar`（可放中間圓形主要按鈕 `TabBarAction`），寬螢幕改為頂端導覽（`header`，放 `SiteHeader`）或側欄（`sideNav`），切換時 `<main>` 不會重新掛載。 |
-| `SiteHeader` | 頂端導覽列：站名、連結、右端內容。`AppShell` 已經內含，只有 `AppFrame` 要自己放。 |
+| `SiteHeader` | 頂端導覽列：站名、連結、右端內容。子網站給 `portal={{ href, label }}`，站名前面會多一個回入口網站的連結（`AppShell` 也有這個 prop）。`AppShell` 已經內含，只有 `AppFrame` 要自己放。 |
 | `SideNav`、`SideNavLink` | 桌面側欄導覽容器與連結項目：支援 `header`／`footer`、`icon`、`current`（`aria-current="page"`）、`shortcut` 與一般左鍵點擊攔截 `onNavigate`。 |
 | `useLongPress` | 以 pointer 事件與 `contextmenu` 實作長按，移動超過容許值自動取消。 |
 | `useKeyboardInset`、`computeKeyboardInset` | 讀取 `visualViewport` 計算螢幕鍵盤高度，讓固定底部工具列往上閃開鍵盤。 |

@@ -47,7 +47,7 @@ export {
 } from './components/PageErrorBoundary.js'
 export { ReaderShell, type ReaderShellProps } from './components/ReaderShell.js'
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './components/SegmentedControl.js'
-export { SiteHeader, type SiteHeaderProps } from './components/SiteHeader.js'
+export { SiteHeader, type PortalLink, type SiteHeaderProps } from './components/SiteHeader.js'
 export { SideNav, SideNavLink, type SideNavLinkProps, type SideNavProps } from './components/SideNav.js'
 export { SwipeRow, type SwipeAction, type SwipeRowProps, type SwipeTone } from './components/SwipeRow.js'
 export { Switch, type SwitchProps } from './components/Switch.js'
