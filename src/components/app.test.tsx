@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { AppFrame, BackButton, HeaderButton, ListHeader, ListItem, Page, PageHeader, SwipeRow, TabBar } from '../index.js'
+import { AppFrame, BackButton, HeaderButton, ListHeader, ListItem, Page, PageHeader, SiteHeader, SwipeRow, TabBar } from '../index.js'
 
 describe('ListItem', () => {
   it('有 onClick：主要區域是按鈕（含 start、標題、副標、end）；trailing 在按鈕外面', async () => {
@@ -234,6 +234,29 @@ describe('PageHeader、Page', () => {
 })
 
 describe('TabBar、AppFrame', () => {
+  it('寬螢幕給 header 時用頂端導覽取代側欄，窄螢幕只有標籤列，<main> 不重新掛載', () => {
+    const ui = (wide: boolean) => (
+      <AppFrame
+        wide={wide}
+        header={<SiteHeader brand="站名" nav={<a href="/a">甲</a>} navLabel="主要" end="右" />}
+        sideNav={<nav aria-label="側欄" />}
+        tabBar={<TabBar label="分頁">tabs</TabBar>}
+      >
+        內容
+      </AppFrame>
+    )
+    const { rerender, container } = render(ui(true))
+    const main = screen.getByRole('main')
+    expect(screen.getByRole('navigation', { name: '主要' })).toHaveTextContent('站名甲右')
+    expect(screen.queryByRole('navigation', { name: '側欄' })).toBeNull()
+    expect(container.firstChild).toHaveClass('ui-frame-wide', 'ui-frame-top')
+    rerender(ui(false))
+    expect(screen.queryByRole('navigation', { name: '主要' })).toBeNull()
+    expect(screen.getByRole('navigation', { name: '分頁' })).toBeInTheDocument()
+    expect(container.firstChild).not.toHaveClass('ui-frame-top')
+    expect(screen.getByRole('main')).toBe(main)
+  })
+
   it('TabBar 是有名字的 nav', () => {
     render(
       <TabBar label="主要">

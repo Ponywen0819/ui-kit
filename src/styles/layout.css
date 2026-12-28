@@ -91,6 +91,7 @@
 }
 
 .ui-card {
+  --ui-row-x: 0px;
   /* 名字沿用舊版：現在是直接放在頁面上的內容欄，沒有底色與圓角 */
   box-sizing: border-box;
   max-width: var(--content-w);
@@ -107,8 +108,8 @@
   line-height: 1.3;
   color: var(--heading);
 }
-:where(.ui-card, .ui-reader-body) h2 {
-  margin: 28px 0 12px;
+:where(.ui-card, .ui-reader-body, .ui-app-content) h2 {
+  margin: var(--section-gap) var(--ui-row-x) 12px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--rule);
   font-family: var(--serif);
@@ -139,7 +140,42 @@
   border-radius: 2px;
 }
 
-/* 橫幅：標頭下方一條，內容跟卡片的內文欄對齊。顏色寫死，亮暗主題都夠對比 */
+/* 區塊標題右邊帶一個動作（全部、新增）：<div class="ui-section-head"><h2>…</h2><a>…</a></div> */
+.ui-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: var(--section-gap) var(--ui-row-x) 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.ui-section-head > h2 {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.ui-section-head > :is(a, button) {
+  flex: none;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-control);
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .ui-section-head > :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: flex-end;
+  }
+}
+
+/* 橫幅：標頭下方一條，內容跟內文欄對齊 */
 .ui-banner {
   box-sizing: border-box;
   /* 左右加上 safe-area，橫向時文字與按鈕不被瀏海遮住 */
@@ -152,16 +188,16 @@
   display: none;
 }
 .ui-banner-warn {
-  background: #fef3c7;
-  color: #92400e; /* 比 --warn 深：12px 小字在淺黃底上要有 6:1 以上的對比 */
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 .ui-banner-bad {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .ui-banner-info {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 .ui-banner a,
 .ui-banner button {

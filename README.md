@@ -22,9 +22,9 @@
 用 GitHub Release 附的 tarball 安裝，不需要 npm 帳號，安裝時也不用建置：
 
 ```sh
-npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.5.0/ponywen0819-ui-kit-0.5.0.tgz
+npm install https://github.com/Ponywen0819/ui-kit/releases/download/v0.6.0/ponywen0819-ui-kit-0.6.0.tgz
 # pnpm
-pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.5.0/ponywen0819-ui-kit-0.5.0.tgz
+pnpm add https://github.com/Ponywen0819/ui-kit/releases/download/v0.6.0/ponywen0819-ui-kit-0.6.0.tgz
 ```
 
 升版時把網址裡的兩個版本號一起換掉。
@@ -113,7 +113,7 @@ export function Layout() {
 | `Notice`、`Loading` | 只有標題加一段話的頁面（同時設定分頁標題）；載入中提示。 |
 | `Button`、`buttonClass()` | 按鈕，`variant` 可以是 `default`、`primary`、`warning`、`danger`，支援 `block`（滿寬），預設 `type="button"`，可以接 `ref`。<br>連結要長得像按鈕時用 `buttonClass()`（第二個參數可傳 class 字串或 `{ block, className }`）。 |
 | `Icon`、`ICON_NAMES` | 內嵌 SVG 線條圖示（11 種常用圖示）。沒給 `label` 時為裝飾（`aria-hidden`），給 `label` 時為 `role="img"`。 |
-| `Switch` | iOS 風格 51×31 開關（原生 `checkbox` 加 `role="switch"`），支援 `label`、`disabled` 與 ref。 |
+| `Switch` | 36×20 開關（觸控範圍 44px；原生 `checkbox` 加 `role="switch"`），支援 `label`、`disabled` 與 ref。 |
 | `SegmentedControl` | 分段切換器（`radiogroup`＋roving tabindex），方向鍵／Home／End 可循環選取並移焦。 |
 | `Field` | 表單欄位包裝：用 `useId` 自動把 `label`、`suffix`（單位後綴）、`hint`、`error`（`role="alert"`）串到內部控制項的 `id`／`aria-describedby`／`aria-invalid`。 |
 | `ChipSelect` | 多選膠囊按鈕群組（`role="group"`、`aria-pressed`），支援 `hinted`／`hintLabel` 顯示提醒圓點。 |
@@ -125,8 +125,9 @@ export function Layout() {
 | `Sheet` | 手機 bottom sheet（支援把手點擊與拖曳切換 `large`／`full` 或下拉關閉；內層標頭加 `data-sheet-drag` 也可拖曳）與桌面置中對話框（`presentation="dialog"`），`canClose` 可攔截關閉。<br>關閉時播退場動畫（`prefers-reduced-motion` 時直接移除），退場期間已解除 modal 行為並立刻還原焦點。 |
 | `ListItem`、`ListHeader` | App 列表項目（主要點擊區與外側 `trailing` 分開，避免按鈕包按鈕；支援 `detail` 箭頭與 `mainProps`）與 sticky 分組標題。 |
 | `SwipeRow` | 左右滑動列：支援 `start`／`end` 動作與 `fullSwipe` 一路滑到底直接觸發，關著時動作按鈕設 `inert` 與 `tabIndex=-1`；一次只開一列，按下或滑開別列時會自動收起已開的那列。 |
-| `Page`、`PageHeader`、`HeaderButton`、`BackButton` | 獨立捲動的 App 頁面（支援頂端下拉更新 `onRefresh`，啟用時自動加 `ui-app-content-refresh` 關掉 iOS 原生回彈）與三欄置中標題列（自動閃開 `safe-top`）。 |
-| `AppFrame`、`TabBar`、`TabBarAction` | 寬窄雙模式 App 主外框：窄螢幕為底部 `TabBar`（可放中間圓形主要按鈕 `TabBarAction`），寬螢幕改為側欄，切換時 `<main>` 不會重新掛載。 |
+| `Page`、`PageHeader`、`HeaderButton`、`BackButton` | 獨立捲動的 App 頁面（支援頂端下拉更新 `onRefresh`，啟用時自動加 `ui-app-content-refresh` 關掉 iOS 原生回彈）與頁標題列（宋體、靠左；有 `start` 時小一級；自動閃開 `safe-top`）。 |
+| `AppFrame`、`TabBar`、`TabBarAction` | 寬窄雙模式 App 主外框：窄螢幕為底部 `TabBar`（可放中間圓形主要按鈕 `TabBarAction`），寬螢幕改為頂端導覽（`header`，放 `SiteHeader`）或側欄（`sideNav`），切換時 `<main>` 不會重新掛載。 |
+| `SiteHeader` | 頂端導覽列：站名、連結、右端內容。`AppShell` 已經內含，只有 `AppFrame` 要自己放。 |
 | `SideNav`、`SideNavLink` | 桌面側欄導覽容器與連結項目：支援 `header`／`footer`、`icon`、`current`（`aria-current="page"`）、`shortcut` 與一般左鍵點擊攔截 `onNavigate`。 |
 | `useLongPress` | 以 pointer 事件與 `contextmenu` 實作長按，移動超過容許值自動取消。 |
 | `useKeyboardInset`、`computeKeyboardInset` | 讀取 `visualViewport` 計算螢幕鍵盤高度，讓固定底部工具列往上閃開鍵盤。 |
@@ -141,8 +142,8 @@ export function Layout() {
 除了傳統網站用的 `AppShell`，也可以用 `AppFrame`、`TabBar`、`Page` 與 `OverlayProvider` 組成接近原生手感的 PWA：
 
 - 把 `OverlayProvider` 掛在 App 最外層，讓所有頁面與表單都能呼叫 `useToast`、`useActionSheet`、`useConfirm`。
-- `AppFrame` 依 `useMediaQuery(mediaUp('desktop'))` 切換 `wide`：窄螢幕放底部 `TabBar`，寬螢幕放側欄，切換時 `<main>` 不會重新掛載。
-- `TabBar` 裡直接放 router 的 `NavLink` 並加上 `className="ui-tab"`，`aria-current="page"` 會自動變主色。
+- `AppFrame` 依 `useMediaQuery(mediaUp('desktop'))` 切換 `wide`：窄螢幕放底部 `TabBar`，寬螢幕放頂端 `SiteHeader`，切換時 `<main>` 不會重新掛載。
+- `TabBar` 裡直接放 router 的 `NavLink` 並加上 `className="ui-tab"`，`aria-current="page"` 會自動變深變粗。
 - 每個分頁包一層 `Page`＋`PageHeader`。因為每頁在自己的 `.ui-app-content` 捲動，切分頁想保留捲動位置與表單狀態時，讓分頁保持掛載、用 `hidden` 切換即可。
 - 有底部 `TabBar`（`.ui-frame-tabs`）時，toast 會透過 `--ui-toast-bottom` 自動往上閃開 tab bar，內頁底部也不會重複加 `safe-bottom`。
 - 表單放在 `Sheet` 裡時，傳 `canClose` 搭配 `useConfirm()` 就能在 Esc、點背景或往下拖關閉前先問「要捨棄嗎？」。
@@ -158,7 +159,8 @@ export function Layout() {
 | `ui-select`、`ui-input`、`ui-switch`、`ui-segmented`、`ui-field`、`ui-chip-select` | 選單、輸入框（含 `textarea`、日期／時間輸入）、開關、分段切換器、表單欄位、多選膠囊群組 |
 | `ui-spinner`、`ui-progress` | 載入轉圈、水平進度條 |
 | `ui-msg`、`ui-msg-ok`、`ui-msg-err` | 操作結果訊息（先預留一行高度） |
-| `ui-list`、`ui-list-inset` | App 列表與 iOS 內縮圓角分組列表 |
+| `ui-list`、`ui-list-inset` | App 列表：直接放在頁面上，列與列之間一條細線（`ui-list-inset` 從 v0.6 起跟 `ui-list` 一樣） |
+| `ui-section-head` | 區塊標題右邊帶一個動作：`<div class="ui-section-head"><h2>…</h2><a>全部</a></div>` |
 | `ui-tab`、`ui-tab-action`、`ui-sidenav`、`ui-menu` | `TabBar` 連結與中間操作按鈕、桌面側欄、下拉選單 |
 | `ui-rows`（`ui-rows-key`、`ui-rows-text`） | 整列可點的列表：`<ul class="ui-rows"><li><a>…</a></li></ul>` |
 | `ui-dl` | 名稱／值清單：手機上下排，≥768px 左右兩欄 |
@@ -206,6 +208,17 @@ v0.1 的舊名稱仍可用，都是別名：`--link`／`--link-soft`／`--on-lin
 ### 斷點
 
 CSS 斷點寫死在樣式裡：768px（平板）、1024px（桌機，標頭開始 sticky）、1100px（兩欄，同 `READER_MIN_WIDTH`）。JS 端匯出同一組常數 `BREAKPOINTS` 與輔助函式 `mediaUp`，例如 `window.matchMedia(mediaUp('desktop'))`。
+
+## 從 v0.5 升到 v0.6
+
+照[設計指南](DESIGN.md)把 App 類元件改成跟網站同一種外觀，既有的 props 沒有變：
+
+- `PageHeader` 標題改宋體、靠左；`ui-list` 拿掉底色與圓角；`TabBar`、`SideNav` 的目前項改用深色粗體，不再是青綠色。
+- `Switch` 縮小為 36×20，打開是 `--primary`。
+- `Banner` 跟著深淺色主題。
+- `AppFrame` 多了 `header`，寬螢幕可以用頂端導覽；寬螢幕的頁標題與內容會自動置中在 `--content-w`，自己寫的置中樣式要拿掉。
+- `h2` 上方間距改成 `--section-gap`（28px，≥768px 48px）。
+- App 內容裡自己寫的左右留白改用 `--ui-row-x`：手機 16px，寬螢幕 0。
 
 ## 從 v0.4 升到 v0.5
 

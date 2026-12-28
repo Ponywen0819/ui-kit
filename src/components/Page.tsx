@@ -20,7 +20,7 @@ export interface PageHeaderProps {
   className?: string
 }
 
-/** App 頁頂標題列：三欄置中標題，上方自動閃開 safe-top。 */
+/** App 頁頂標題列：標題靠左，有 start（返回、取消）時小一級；上方自動閃開 safe-top。 */
 export function PageHeader({ title, start, end, children, className }: PageHeaderProps): ReactElement {
   return (
     <header className={['ui-page-header', className].filter(Boolean).join(' ')}>

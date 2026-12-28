@@ -43,8 +43,10 @@ export const TabBarAction = forwardRef<HTMLButtonElement, TabBarActionProps>(fun
 })
 
 export interface AppFrameProps {
-  /** true 為寬螢幕側欄版面，false 為窄螢幕底部標籤列版面 */
+  /** true 為寬螢幕版面（頂端導覽或側欄），false 為窄螢幕底部標籤列版面 */
   wide: boolean
+  /** 寬螢幕的頂端導覽（SiteHeader）；給了就不用 sideNav */
+  header?: ReactNode
   sideNav?: ReactNode
   tabBar?: ReactNode
   children?: ReactNode
@@ -52,10 +54,15 @@ export interface AppFrameProps {
 }
 
 /** App 主外框：寬窄切換維持固定插槽，避免 <main> 重新掛載。 */
-export function AppFrame({ wide, sideNav, tabBar, children, className }: AppFrameProps): ReactElement {
+export function AppFrame({ wide, header, sideNav, tabBar, children, className }: AppFrameProps): ReactElement {
+  const top = wide && header != null
   return (
-    <div className={['ui-frame', wide ? 'ui-frame-wide' : 'ui-frame-tabs', className].filter(Boolean).join(' ')}>
-      {wide ? sideNav : null}
+    <div
+      className={['ui-frame', wide ? 'ui-frame-wide' : 'ui-frame-tabs', top && 'ui-frame-top', className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {wide ? (header ?? sideNav) : null}
       <main className="ui-frame-main">{children}</main>
       {wide ? null : tabBar}
     </div>

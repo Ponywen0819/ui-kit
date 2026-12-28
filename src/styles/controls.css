@@ -117,39 +117,41 @@ textarea.ui-input {
   vertical-align: middle;
 }
 
-/* iOS 風格 51×31 開關：用原生 checkbox 保留鍵盤與表單語意 */
+/* 36×20 開關：用原生 checkbox 保留鍵盤與表單語意 */
 .ui-switch {
   appearance: none;
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  width: 51px;
-  height: 31px;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
   margin: 0;
-  border: 0;
+  border: 1px solid var(--control-border);
   border-radius: 999px;
-  background: var(--control-border);
+  background: var(--ui-surface);
   cursor: pointer;
   vertical-align: middle;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 .ui-switch::after {
   content: '';
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 27px;
-  height: 27px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.26s var(--ui-ease-out);
+  background: var(--muted);
+  transition: transform 0.15s var(--ui-ease-out), background-color 0.15s;
 }
 .ui-switch:checked {
-  background: var(--success);
+  border-color: var(--primary);
+  background: var(--primary);
 }
 .ui-switch:checked::after {
-  transform: translateX(20px);
+  background: var(--on-primary);
+  transform: translateX(16px);
 }
 .ui-switch:focus-visible {
   outline: 2px solid var(--primary);
@@ -160,13 +162,13 @@ textarea.ui-input {
   opacity: 0.5;
 }
 
-/* 分段切換器：灰底膠囊、等寬平分、選中項白底微陰影 */
+/* 分段切換器：灰底、等寬平分、選中項浮起 */
 .ui-segmented {
   display: flex;
   gap: 2px;
   padding: 3px;
   border-radius: 8px;
-  background: var(--page);
+  background: var(--rule);
 }
 .ui-segmented-item {
   flex: 1 1 0;
@@ -329,6 +331,7 @@ textarea.ui-input {
   .ui-btn,
   .ui-select,
   .ui-input,
+  .ui-input[type], /* 蓋過上面日期欄的 40px */
   .ui-segmented-item,
   .ui-chip {
     min-height: 44px;
@@ -339,5 +342,11 @@ textarea.ui-input {
   }
   .ui-actions {
     gap: 12px;
+  }
+  /* 開關本身維持 36×20，觸控範圍往外擴到 44px 高 */
+  .ui-switch::before {
+    content: '';
+    position: absolute;
+    inset: -13px -5px;
   }
 }
