@@ -25,7 +25,8 @@ const DEFAULT_DURATION_MS = 2000
 
 function addWithinLimit(toasts: ToastItem[], added: ToastItem): ToastItem[] {
   const samePosition = toasts.filter((item) => item.position === added.position)
-  const evicted = samePosition.slice(0, 1 - MAX_TOASTS_PER_POSITION)
+  const excess = samePosition.length + 1 - MAX_TOASTS_PER_POSITION
+  const evicted = samePosition.slice(0, Math.max(0, excess))
   return [...toasts.filter((item) => !evicted.includes(item)), added]
 }
 
@@ -74,7 +75,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
   const { id, message, tone, duration, action } = item
 
   useEffect(() => {
-    if (duration <= 0) return
+    if (!(duration > 0)) return
     const timer = setTimeout(() => onDismiss(id), duration)
     return () => clearTimeout(timer)
   }, [id, duration, onDismiss])

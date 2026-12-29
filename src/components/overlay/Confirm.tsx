@@ -16,7 +16,7 @@ interface ConfirmProps {
 }
 
 export function Confirm({ options, onFinish }: ConfirmProps): ReactElement {
-  const { title, message, confirmText = '確定', cancelText = '取消', destructive } = options
+  const { title, message, confirmText, cancelText, destructive } = options
   const id = useId()
   const titleId = `${id}-title`
   const messageId = message ? `${id}-msg` : undefined
@@ -40,10 +40,10 @@ export function Confirm({ options, onFinish }: ConfirmProps): ReactElement {
       )}
       <div className="ui-confirm-actions">
         <Button data-autofocus="" onClick={() => onFinish(false)}>
-          {cancelText}
+          {cancelText ?? '取消'}
         </Button>
         <Button variant={destructive ? 'danger' : 'primary'} onClick={() => onFinish(true)}>
-          {confirmText}
+          {confirmText ?? '確定'}
         </Button>
       </div>
     </Modal>

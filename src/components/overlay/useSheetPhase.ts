@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { matchesMedia } from '../../app-hooks/useMediaQuery.js'
 
 const EXIT_FALLBACK_MS = 320
 
 type SheetPhase = 'closed' | 'open' | 'closing'
 
-export function useSheetPhase(
-  open: boolean,
-  onReopen: () => void,
-): { phase: SheetPhase; wrapperRef: RefObject<HTMLDivElement | null> } {
+export function useSheetPhase(open: boolean, onOpen: () => void) {
   const [phase, setPhase] = useState<SheetPhase>(open ? 'open' : 'closed')
   const [previousOpen, setPreviousOpen] = useState(open)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -17,7 +14,7 @@ export function useSheetPhase(
     setPreviousOpen(open)
     if (open) {
       setPhase('open')
-      onReopen()
+      onOpen()
     } else {
       setPhase(matchesMedia('(prefers-reduced-motion: reduce)') ? 'closed' : 'closing')
     }

@@ -167,6 +167,16 @@ describe('Sheet 的拖曳', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
   })
 
+  it('拖過關閉距離但父層沒有關：再點一下把手就回到原位', async () => {
+    render(<Sheet open onClose={() => {}} label="表單" />)
+    const handle = screen.getByRole('button', { name: '展開' })
+    const sheet = handle.closest<HTMLElement>('.ui-sheet')!
+    drag(handle, [{ clientY: 100 }, { clientY: 250 }])
+    await waitFor(() => expect(sheet.style.transform).toBe('translateY(150px)'))
+    drag(handle, [{ clientY: 250 }])
+    expect(sheet.style.transform).toBe('')
+  })
+
   describe('setPointerCapture 失敗時', () => {
     it('Sheet 照樣能往下拖關閉', async () => {
       const uncaughtErrors = failPointerCapture()
@@ -260,5 +270,18 @@ describe('Sheet 的關閉動畫', () => {
     await userEvent.click(screen.getByRole('button', { name: '儲存' }))
     fireEvent.animationEnd(screen.getByText('表單內容'))
     expect(document.querySelector('.ui-sheet')).toHaveAttribute('data-state', 'closing')
+  })
+
+  it('退場中的 Sheet 和另一個 Sheet 同時打開：後開的那個可以操作', () => {
+    const sheets = (firstOpen: boolean, secondOpen: boolean) => (
+      <>
+        <Sheet open={firstOpen} onClose={() => {}} label="第一個" />
+        <Sheet open={secondOpen} onClose={() => {}} label="第二個" />
+      </>
+    )
+    const { rerender } = render(sheets(false, true))
+    rerender(sheets(false, false))
+    rerender(sheets(true, true))
+    expect(screen.getByLabelText('第二個').closest('.ui-overlay-root')).not.toHaveAttribute('inert')
   })
 })

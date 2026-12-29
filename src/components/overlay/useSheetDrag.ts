@@ -56,7 +56,10 @@ export function useSheetDrag({ enabled, detent, onDetentChange, requestClose }: 
     const drag = dragRef.current
     if (!drag || drag.pointerId !== e.pointerId) return null
     dragRef.current = null
-    if (!drag.moved) return null
+    if (!drag.moved) {
+      resetDrag()
+      return null
+    }
     suppressClickAfterDrag()
     return drag
   }

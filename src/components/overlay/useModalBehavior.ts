@@ -48,14 +48,12 @@ export function useModalBehavior({ container, dialogRef, closing, onRequestClose
     if (!container || !closing) return
     container.setAttribute('inert', '')
     container.setAttribute('aria-hidden', 'true')
-    return () => {
-      container.removeAttribute('inert')
-      container.removeAttribute('aria-hidden')
-    }
   }, [container, closing])
 
   useEffect(() => {
     if (!container || closing) return
+    container.removeAttribute('inert')
+    container.removeAttribute('aria-hidden')
     const previousFocus = document.activeElement
     const restoreSiblings = makeSiblingsInert(container)
     const removeFromStack = pushToStack(container)

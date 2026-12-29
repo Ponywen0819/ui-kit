@@ -28,7 +28,7 @@ export function ActionSheet({ options, onFinish }: ActionSheetProps): ReactEleme
 
   const renderButton = (button: ActionSheetButton, idx: number) => (
     <button
-      key={idx}
+      key={`${button.text}-${idx}`}
       type="button"
       className={classNames('ui-action', button.role && `ui-action-${button.role}`)}
       onClick={() => {
