@@ -11,5 +11,11 @@
     "vitest/require-to-throw-message": "off",
     "vitest/valid-expect": "off",
     "no-underscore-dangle": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/hooks.ts"],
+      "rules": { "react/set-state-in-effect": "off", "react-hooks/exhaustive-deps": "off" }
+    }
+  ]
 }

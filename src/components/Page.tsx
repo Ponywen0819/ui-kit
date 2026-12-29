@@ -1,15 +1,8 @@
-import {
-  forwardRef,
-  useRef,
-  useState,
-  type ButtonHTMLAttributes,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-  type TouchEvent,
-} from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 import { Spinner } from './Feedback.js'
 import { Icon } from './Icon.js'
+import { usePullToRefresh } from './usePullToRefresh.js'
+import { classNames } from '../internal/markup.js'
 
 export interface PageHeaderProps {
   title: ReactNode
@@ -23,7 +16,7 @@ export interface PageHeaderProps {
 /** App 頁頂標題列：標題靠左，有 start（返回、取消）時小一級；上方自動閃開 safe-top。 */
 export function PageHeader({ title, start, end, children, className }: PageHeaderProps): ReactElement {
   return (
-    <header className={['ui-page-header', className].filter(Boolean).join(' ')}>
+    <header className={classNames('ui-page-header', className)}>
       <div className="ui-page-header-row">
         <div className="ui-page-header-start">{start}</div>
         <h1 className="ui-page-title">{title}</h1>
@@ -41,8 +34,7 @@ export const HeaderButton = forwardRef<HTMLButtonElement, HeaderButtonProps>(fun
   { className, type = 'button', ...rest },
   ref,
 ) {
-  // oxlint-disable-next-line react/button-has-type -- type 由 props 給，預設 button
-  return <button ref={ref} type={type} className={['ui-header-btn', className].filter(Boolean).join(' ')} {...rest} />
+  return <button ref={ref} type={type} className={classNames('ui-header-btn', className)} {...rest} />
 })
 
 export interface BackButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
@@ -62,8 +54,6 @@ export const BackButton = forwardRef<HTMLButtonElement, BackButtonProps>(functio
   )
 })
 
-const PULL_THRESHOLD = 80
-
 export interface PageProps {
   header?: ReactNode
   children?: ReactNode
@@ -76,60 +66,22 @@ export interface PageProps {
 
 /** 獨立捲動的 App 頁面容器，支援下拉更新。 */
 export function Page({ header, children, onRefresh, className, hidden, contentRef }: PageProps): ReactElement {
-  const [pullY, setPullY] = useState(0)
-  const [refreshing, setRefreshing] = useState(false)
-  const startYRef = useRef<number | null>(null)
-  const lastYRef = useRef(0)
-
-  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    if (!onRefresh || refreshing || e.currentTarget.scrollTop > 0) return
-    const touch = e.touches[0]
-    if (!touch) return
-    startYRef.current = touch.clientY
-    lastYRef.current = touch.clientY
-  }
-
-  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
-    if (startYRef.current === null || refreshing) return
-    const touch = e.touches[0]
-    if (!touch) return
-    lastYRef.current = touch.clientY
-    const dy = touch.clientY - startYRef.current
-    setPullY(dy > 0 ? Math.min(dy * 0.5, 80) : 0)
-  }
-
-  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
-    if (startYRef.current === null) return
-    const startY = startYRef.current
-    startYRef.current = null
-    const endY = e.changedTouches[0]?.clientY ?? lastYRef.current
-    const dy = endY - startY
-    setPullY(0)
-
-    if (onRefresh && !refreshing && dy >= PULL_THRESHOLD) {
-      setRefreshing(true)
-      void Promise.resolve(onRefresh()).finally(() => {
-        setRefreshing(false)
-      })
-    }
-  }
+  const { pullHeight, refreshing, touchHandlers } = usePullToRefresh(onRefresh)
 
   return (
-    <section className={['ui-app-page', className].filter(Boolean).join(' ')} hidden={hidden}>
+    <section className={classNames('ui-app-page', className)} hidden={hidden}>
       {header}
       <div
         ref={contentRef}
-        className={['ui-app-content', onRefresh && 'ui-app-content-refresh'].filter(Boolean).join(' ')}
-        onTouchStart={onRefresh ? handleTouchStart : undefined}
-        onTouchMove={onRefresh ? handleTouchMove : undefined}
-        onTouchEnd={onRefresh ? handleTouchEnd : undefined}
+        className={classNames('ui-app-content', onRefresh && 'ui-app-content-refresh')}
+        {...touchHandlers}
       >
         {refreshing && (
           <div className="ui-ptr">
             <Spinner label="更新中" />
           </div>
         )}
-        {!refreshing && pullY > 0 && <div className="ui-ptr" aria-hidden="true" style={{ height: pullY }} />}
+        {!refreshing && pullHeight > 0 && <div className="ui-ptr" aria-hidden="true" style={{ height: pullHeight }} />}
         {children}
       </div>
     </section>

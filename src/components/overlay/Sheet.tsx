@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactElement, type ReactNode } from 'react'
+import { useRef, type ReactElement, type ReactNode } from 'react'
+import { classNames } from '../../internal/markup.js'
 import { Modal } from './Modal.js'
+import { useSheetDrag } from './useSheetDrag.js'
+import { useSheetPhase } from './useSheetPhase.js'
 
 export type SheetDetent = 'large' | 'full'
 
@@ -18,20 +21,19 @@ export interface SheetProps {
   children?: ReactNode
 }
 
-interface DragState {
-  pointerId: number
-  startY: number
-  moved: boolean
-  target: Element
-}
-
-const DRAG_THRESHOLD = 6
-const EXIT_FALLBACK_MS = 320
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false
+function useGuardedClose({ canClose, onClose }: Pick<SheetProps, 'canClose' | 'onClose'>): () => Promise<boolean> {
+  const askingRef = useRef(false)
+  return async () => {
+    if (askingRef.current) return false
+    askingRef.current = true
+    try {
+      const allowed = canClose ? await canClose() : true
+      if (allowed) onClose()
+      return allowed
+    } finally {
+      askingRef.current = false
+    }
+  }
 }
 
 /** 手機 bottom sheet／桌面置中對話框；sheet 模式支援把手點擊與拖曳切換高度或關閉。 */
@@ -47,125 +49,16 @@ export function Sheet({
   className,
   children,
 }: SheetProps): ReactElement | null {
-  const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>(() => (open ? 'open' : 'closed'))
-  const [prevOpen, setPrevOpen] = useState(open)
-  const [dragY, setDragY] = useState(0)
-  const wrapperRef = useRef<HTMLDivElement>(null)
-  const dragRef = useRef<DragState | null>(null)
-  const suppressClickRef = useRef(false)
-  const closingRef = useRef(false)
-
-  if (open !== prevOpen) {
-    setPrevOpen(open)
-    if (open) {
-      setPhase('open')
-      setDragY(0)
-    } else if (phase === 'open') {
-      setPhase(prefersReducedMotion() ? 'closed' : 'closing')
-    }
-  }
-
-  // 退場結束：聽外層自己的 animationend（忽略子元素冒泡），並以保險計時器兜底
-  useEffect(() => {
-    if (phase !== 'closing') return
-    const el = wrapperRef.current
-    const finish = () => {
-      setPhase('closed')
-      setDragY(0)
-    }
-    const onAnimEnd = (e: Event) => {
-      if (e.target === el) finish()
-    }
-    el?.addEventListener('animationend', onAnimEnd)
-    const timer = setTimeout(finish, EXIT_FALLBACK_MS)
-    return () => {
-      el?.removeEventListener('animationend', onAnimEnd)
-      clearTimeout(timer)
-    }
-  }, [phase])
-
-  const requestClose = async (): Promise<boolean> => {
-    if (closingRef.current) return false
-    closingRef.current = true
-    try {
-      const ok = canClose ? await canClose() : true
-      if (ok) onClose()
-      return ok
-    } finally {
-      closingRef.current = false
-    }
-  }
-
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (presentation !== 'sheet') return
-    const handle = e.target instanceof Element ? e.target.closest('.ui-sheet-handle, [data-sheet-drag]') : null
-    if (!handle) return
-    // 只記錄起點，等真的拉動超過門檻才 capture，避免搶走可拖曳區內按鈕的 click
-    dragRef.current = { pointerId: e.pointerId, startY: e.clientY, moved: false, target: handle }
-  }
-
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== e.pointerId) return
-    const dy = e.clientY - drag.startY
-    if (!drag.moved) {
-      if (Math.abs(dy) <= DRAG_THRESHOLD) return
-      drag.moved = true
-      try {
-        drag.target.setPointerCapture?.(e.pointerId)
-      } catch {
-        /* 指標已失效（如 pointercancel 後）：不 capture 也能繼續拖 */
-      }
-    }
-    setDragY(dy)
-  }
-
-  const finishDrag = (e: PointerEvent<HTMLDivElement>, cancelled = false) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== e.pointerId) return
-    dragRef.current = null
-    const dy = cancelled ? 0 : e.clientY - drag.startY
-
-    if (drag.moved) {
-      // 拖曳放開後瀏覽器可能接著派發 click，先抑制一次避免把把手多切一次
-      suppressClickRef.current = true
-      setTimeout(() => {
-        suppressClickRef.current = false
-      }, 0)
-    }
-    if (cancelled || !drag.moved) {
-      setDragY(0)
-      return
-    }
-
-    if (detent === 'large' && dy > 120) {
-      // 保留目前拖曳位移讓退場動畫從手放開處往下滑；若 canClose 拒絕再彈回
-      void requestClose().then((ok) => {
-        if (!ok) setDragY(0)
-      })
-      return
-    }
-
-    setDragY(0)
-    if (detent === 'large' && dy < -60) {
-      onDetentChange?.('full')
-    } else if (detent === 'full' && dy > 60) {
-      onDetentChange?.('large')
-    }
-  }
+  const isSheet = presentation === 'sheet'
+  const requestClose = useGuardedClose({ canClose, onClose })
+  const drag = useSheetDrag({ enabled: isSheet, detent, onDetentChange, requestClose })
+  const { phase, wrapperRef } = useSheetPhase(open, drag.resetDrag)
 
   if (phase === 'closed') return null
 
-  const isClosing = phase === 'closing'
-  const isSheet = presentation === 'sheet'
-  const outerClass = isSheet
-    ? ['ui-sheet', `ui-sheet-${detent}`, className].filter(Boolean).join(' ')
-    : ['ui-dialog', className].filter(Boolean).join(' ')
-
   return (
     <Modal
-      role="dialog"
-      closing={isClosing}
+      closing={phase === 'closing'}
       ariaLabel={label}
       ariaLabelledBy={labelledBy}
       onRequestClose={() => void requestClose()}
@@ -174,35 +67,30 @@ export function Sheet({
       renderWrapper={(dialogNode) => (
         <div
           ref={wrapperRef}
-          className={outerClass}
-          data-state={isClosing ? 'closing' : 'open'}
-          style={dragY !== 0 ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={(e) => finishDrag(e, false)}
-          onPointerCancel={(e) => finishDrag(e, true)}
+          className={classNames(isSheet ? `ui-sheet ui-sheet-${detent}` : 'ui-dialog', className)}
+          data-state={phase}
+          style={drag.dragY !== 0 ? { transform: `translateY(${drag.dragY}px)`, transition: 'none' } : undefined}
+          {...drag.dragHandlers}
         >
           {dialogNode}
         </div>
       )}
     >
-      {isSheet && (
-        <button
-          type="button"
-          className="ui-sheet-handle"
-          aria-label={detent === 'large' ? '展開' : '收合'}
-          onClick={() => {
-            if (suppressClickRef.current) {
-              suppressClickRef.current = false
-              return
-            }
-            onDetentChange?.(detent === 'large' ? 'full' : 'large')
-          }}
-        >
-          <span className="ui-sheet-handle-bar" aria-hidden="true" />
-        </button>
-      )}
+      {isSheet && <SheetHandle detent={detent} onClick={drag.onHandleClick} />}
       <div className="ui-sheet-body">{children}</div>
     </Modal>
+  )
+}
+
+function SheetHandle({ detent, onClick }: { detent: SheetDetent; onClick: () => void }): ReactElement {
+  return (
+    <button
+      type="button"
+      className="ui-sheet-handle"
+      aria-label={detent === 'large' ? '展開' : '收合'}
+      onClick={onClick}
+    >
+      <span className="ui-sheet-handle-bar" aria-hidden="true" />
+    </button>
   )
 }

@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
-import { BREAKPOINTS } from '../breakpoints.js'
+import { BREAKPOINTS, mediaUp } from '../breakpoints.js'
+import { isPlainLeftClick } from '../internal/pointer.js'
 
 /** 兩欄版面的斷點（styles/reader.css 用同一個值）。 */
 export const READER_MIN_WIDTH = BREAKPOINTS.reader
 
 /** 現在是不是兩欄版面。沒有 matchMedia（jsdom）時當作寬螢幕，鍵盤切換才測得到。 */
-export const isReaderWide = () => window.matchMedia?.(`(min-width: ${READER_MIN_WIDTH}px)`).matches ?? true
-
-// 舊瀏覽器／測試環境沒有 CSS.escape 時，只跳脫雙引號與反斜線（放在 [data-unit="…"] 裡夠用）
-const escapeAttr = (v: string) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : v.replace(/["\\]/g, '\\$&'))
+export const isReaderWide = () => window.matchMedia?.(mediaUp('reader')).matches ?? true
 
 export type LinkClickHandler = (id: string) => (e: MouseEvent) => void
 
@@ -19,6 +17,85 @@ export interface SectionNav {
   goTo: (id: string) => void
   /** 目錄連結的 onClick：帶修飾鍵（新分頁開）時照舊 */
   onLinkClick: LinkClickHandler
+}
+
+const SPY_PAUSE_AFTER_JUMP_MS = 800
+const READING_LINE_RATIO = 0.3
+const PAGE_END_TOLERANCE_PX = 2
+
+const escapeAttribute = (value: string) =>
+  typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(value) : value.replace(/["\\]/g, '\\$&')
+
+const idFromHash = () => window.location.hash.slice(1)
+
+function findScrollTarget(root: HTMLElement | null, id: string): HTMLElement | null {
+  const unit = root?.querySelector<HTMLElement>(`[data-unit="${escapeAttribute(id)}"]`) ?? null
+  const groupTitle = unit?.previousElementSibling
+  return groupTitle?.hasAttribute('data-unit-group') ? (groupTitle as HTMLElement) : unit
+}
+
+function findUnitBeingRead(units: HTMLElement[]): HTMLElement | undefined {
+  const pageEnd = document.documentElement.scrollHeight - PAGE_END_TOLERANCE_PX
+  if (window.scrollY + window.innerHeight >= pageEnd) return units.at(-1)
+  const readingLine = window.innerHeight * READING_LINE_RATIO
+  const nextIndex = units.findIndex((unit) => unit.getBoundingClientRect().top > readingLine)
+  return nextIndex === -1 ? units.at(-1) : units[Math.max(0, nextIndex - 1)]
+}
+
+function useScrollSpy(
+  rootRef: RefObject<HTMLElement | null>,
+  pausedUntilRef: { readonly current: number },
+  onRead: (id: string) => void,
+): void {
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      if (Date.now() < pausedUntilRef.current || !isReaderWide()) return
+      const units = [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-unit]') ?? [])]
+      const id = findUnitBeingRead(units)?.dataset.unit
+      if (id) onRead(id)
+    }
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+    }
+  }, [rootRef, pausedUntilRef, onRead])
+}
+
+function useKeepActiveLinkVisible(navRef: RefObject<HTMLElement | null>, activeId: string): void {
+  useEffect(() => {
+    const nav = navRef.current
+    const link = nav?.querySelector('[aria-current="true"]')
+    if (!activeId || !nav || !link) return
+    const navBox = nav.getBoundingClientRect()
+    const linkBox = link.getBoundingClientRect()
+    if (linkBox.top < navBox.top) nav.scrollTop -= navBox.top - linkBox.top
+    else if (linkBox.bottom > navBox.bottom) nav.scrollTop += linkBox.bottom - navBox.bottom
+  }, [activeId, navRef])
+}
+
+function useHashNavigation(ids: string[], jumpTo: (id: string) => void, scrollTo: (id: string) => void): void {
+  const handledInitialHash = useRef(false)
+  useEffect(() => {
+    if (handledInitialHash.current || !ids.length) return
+    handledInitialHash.current = true
+    if (ids.includes(idFromHash())) jumpTo(idFromHash())
+  }, [ids, jumpTo])
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (ids.includes(idFromHash())) scrollTo(idFromHash())
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [ids, scrollTo])
 }
 
 /**
@@ -35,105 +112,46 @@ export function useSectionNav(
   rootRef: RefObject<HTMLElement | null>,
   navRef: RefObject<HTMLElement | null>,
 ): SectionNav {
-  const initial = () => {
-    const fromHash = window.location.hash.slice(1)
-    return ids.includes(fromHash) ? fromHash : (ids[0] ?? '')
-  }
-  const [chosen, setActiveId] = useState(initial)
-  // ids 晚到（資料還在載入時就掛上）或換了一批：選的那項不在裡面就照 hash／第一項算，不必多等一輪 effect
-  const activeId = ids.includes(chosen) ? chosen : initial()
-  // 點目錄之後的捲動動畫期間，不讓 scroll-spy 把剛選的那一段改掉
-  const lockUntil = useRef(0)
+  const defaultId = () => (ids.includes(idFromHash()) ? idFromHash() : (ids[0] ?? ''))
+  const [chosenId, setChosenId] = useState(defaultId)
+  const activeId = ids.includes(chosenId) ? chosenId : defaultId()
+  const spyPausedUntil = useRef(0)
 
-  const scrollToUnit = useCallback(
-    (id: string, instant = false) => {
-      const unit = rootRef.current?.querySelector<HTMLElement>(`[data-unit="${escapeAttr(id)}"]`)
-      if (!unit) return
-      const prev = unit.previousElementSibling
-      const target = (prev?.hasAttribute('data-unit-group') ? prev : unit) as HTMLElement
-      setActiveId(id)
-      lockUntil.current = Date.now() + 800
-      target.scrollIntoView?.({ block: 'start', behavior: instant ? 'instant' : 'auto' })
-      // 焦點跟著過去：鍵盤與螢幕閱讀器接著讀的是那一段，而不是停在目錄（手機的目錄還會收起來）
-      if (!instant) target.focus?.({ preventScroll: true })
+  const reveal = useCallback(
+    (id: string, behavior: ScrollBehavior) => {
+      const target = findScrollTarget(rootRef.current, id)
+      if (!target) return null
+      setChosenId(id)
+      spyPausedUntil.current = Date.now() + SPY_PAUSE_AFTER_JUMP_MS
+      target.scrollIntoView?.({ block: 'start', behavior })
+      return target
     },
     [rootRef],
   )
 
+  const jumpTo = useCallback((id: string) => void reveal(id, 'instant'), [reveal])
+  const scrollTo = useCallback((id: string) => reveal(id, 'auto')?.focus({ preventScroll: true }), [reveal])
+
   const goTo = useCallback(
     (id: string) => {
-      // 沿用 history.state：router 把自己的 key／idx 存在裡面，換成 null 會弄壞上一頁
       window.history.replaceState(window.history.state, '', `#${id}`)
-      scrollToUnit(id)
+      scrollTo(id)
     },
-    [scrollToUnit],
+    [scrollTo],
   )
 
   const onLinkClick: LinkClickHandler = useCallback(
-    (id: string) => (e: MouseEvent) => {
-      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    (id) => (e) => {
+      if (!isPlainLeftClick(e)) return
       e.preventDefault()
       goTo(id)
     },
     [goTo],
   )
 
-  // 開頁時的 #hash 只捲一次：重抓資料（ids 換成新的陣列）時不要把讀者拉回去
-  const openedAt = useRef(false)
-  useEffect(() => {
-    if (openedAt.current || !ids.length) return
-    openedAt.current = true
-    const id = window.location.hash.slice(1)
-    if (ids.includes(id)) scrollToUnit(id, true)
-  }, [ids, scrollToUnit])
-
-  useEffect(() => {
-    const onHashChange = () => {
-      const id = window.location.hash.slice(1)
-      if (ids.includes(id)) scrollToUnit(id)
-    }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
-  }, [ids, scrollToUnit])
-
-  // 開頭已越過視窗上方 30% 的最後一段是目前項；捲到底時是最後一段。一個畫格最多算一次
-  useEffect(() => {
-    let frame = 0
-    const update = () => {
-      frame = 0
-      if (Date.now() < lockUntil.current || !isReaderWide()) return
-      const units = [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-unit]') ?? [])]
-      let id = units[0]?.dataset.unit
-      for (const unit of units) {
-        if (unit.getBoundingClientRect().top > window.innerHeight * 0.3) break
-        id = unit.dataset.unit
-      }
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) id = units.at(-1)?.dataset.unit
-      if (id) setActiveId(id)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [rootRef])
-
-  // 只捲目錄自己：scrollIntoView 會干擾頁面正在進行的捲動
-  useEffect(() => {
-    const nav = navRef.current
-    const item = nav?.querySelector('[aria-current="true"]')
-    if (!nav || !item) return
-    const box = nav.getBoundingClientRect()
-    const rect = item.getBoundingClientRect()
-    if (rect.top < box.top) nav.scrollTop -= box.top - rect.top
-    else if (rect.bottom > box.bottom) nav.scrollTop += rect.bottom - box.bottom
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- activeId 變了要重新對齊
-  }, [activeId, navRef])
+  useHashNavigation(ids, jumpTo, scrollTo)
+  useScrollSpy(rootRef, spyPausedUntil, setChosenId)
+  useKeepActiveLinkVisible(navRef, activeId)
 
   return { activeId, goTo, onLinkClick }
 }

@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useDocumentTitle } from '../hooks.js'
+import { hasContent } from '../internal/markup.js'
 
 export interface NoticeProps {
   title: string
@@ -14,7 +15,7 @@ export function Notice({ title, children, documentTitle = true }: NoticeProps): 
     <>
       {documentTitle && <DocumentTitle title={title} />}
       <h1>{title}</h1>
-      {children != null && typeof children !== 'boolean' && children !== '' && <p>{children}</p>}
+      {hasContent(children) && <p>{children}</p>}
     </>
   )
 }

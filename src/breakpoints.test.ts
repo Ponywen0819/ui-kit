@@ -1,6 +1,6 @@
-// @vitest-environment node
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readStyle, STYLES_DIR } from '../test/styles.js'
 import { BREAKPOINTS, mediaUp, READER_MIN_WIDTH } from './index.js'
 
 describe('斷點匯出', () => {
@@ -20,12 +20,10 @@ describe('斷點匯出', () => {
   })
 
   it('styles/ 裡每一個 @media (min-width) 都是 BREAKPOINTS 的值（CSS 與 JS 不會各說各話）', () => {
-    const dir = new URL('./styles/', import.meta.url)
     const allowed = Object.values(BREAKPOINTS) as number[]
     const found: string[] = []
-    for (const f of readdirSync(dir).filter((n) => n.endsWith('.css'))) {
-      const src = readFileSync(new URL(f, dir), 'utf8')
-      for (const m of src.matchAll(/@media[^{]*min-width:\s*(\d+)px/g)) {
+    for (const f of readdirSync(STYLES_DIR).filter((n) => n.endsWith('.css'))) {
+      for (const m of readStyle(f).matchAll(/@media[^{]*min-width:\s*(\d+)px/g)) {
         found.push(`${f}:${m[1]}`)
         expect(allowed, `${f} 的 @media (min-width: ${m[1]}px)`).toContain(Number(m[1]))
       }

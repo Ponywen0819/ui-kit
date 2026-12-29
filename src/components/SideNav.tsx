@@ -1,5 +1,7 @@
 import type { AnchorHTMLAttributes, ReactElement, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon.js'
+import { classNames } from '../internal/markup.js'
+import { isPlainLeftClick } from '../internal/pointer.js'
 
 export interface SideNavProps {
   /** nav 的 aria-label */
@@ -13,7 +15,7 @@ export interface SideNavProps {
 /** 桌面側欄導覽容器，搭配 SideNavLink 使用。 */
 export function SideNav({ label, header, footer, children, className }: SideNavProps): ReactElement {
   return (
-    <nav className={['ui-sidenav', className].filter(Boolean).join(' ')} aria-label={label}>
+    <nav className={classNames('ui-sidenav', className)} aria-label={label}>
       {header != null && <div className="ui-sidenav-header">{header}</div>}
       <ul className="ui-sidenav-links">{children}</ul>
       {footer != null && <div className="ui-sidenav-footer">{footer}</div>}
@@ -50,21 +52,12 @@ export function SideNavLink({
       <a
         href={href}
         aria-current={current ? 'page' : undefined}
-        className={['ui-sidenav-link', className].filter(Boolean).join(' ')}
+        className={classNames('ui-sidenav-link', className)}
         onClick={(e) => {
           onClick?.(e)
-          if (
-            onNavigate &&
-            !e.defaultPrevented &&
-            e.button === 0 &&
-            !e.ctrlKey &&
-            !e.metaKey &&
-            !e.shiftKey &&
-            !e.altKey
-          ) {
-            e.preventDefault()
-            onNavigate(href)
-          }
+          if (!onNavigate || e.defaultPrevented || !isPlainLeftClick(e)) return
+          e.preventDefault()
+          onNavigate(href)
         }}
         {...rest}
       >

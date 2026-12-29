@@ -1,4 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import { classNames } from '../internal/markup.js'
+import { rovingIndex, type RovingKeys } from '../internal/rovingIndex.js'
 
 export interface SegmentOption<T extends string = string> {
   value: T
@@ -14,6 +16,8 @@ export interface SegmentedControlProps<T extends string = string> {
   className?: string
 }
 
+const SEGMENT_KEYS: RovingKeys = { next: ['ArrowRight', 'ArrowDown'], previous: ['ArrowLeft', 'ArrowUp'] }
+
 /** 分段切換器：radiogroup + roving tabindex，方向鍵／Home／End 可移動並直接選取。 */
 export function SegmentedControl<T extends string>({
   value,
@@ -23,36 +27,21 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>): ReactElement {
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
-  const selectedIndex = options.findIndex((opt) => opt.value === value)
-  // 萬一目前值不在清單裡，讓第一個選項留在 Tab 順序，鍵盤仍進得去
-  const tabIndexTarget = selectedIndex >= 0 ? selectedIndex : 0
+  const tabbableIndex = Math.max(
+    0,
+    options.findIndex((opt) => opt.value === value),
+  )
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    const count = options.length
-    if (count === 0) return
-
-    let nextIdx: number
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      nextIdx = (idx + 1) % count
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      nextIdx = (idx - 1 + count) % count
-    } else if (e.key === 'Home') {
-      nextIdx = 0
-    } else if (e.key === 'End') {
-      nextIdx = count - 1
-    } else {
-      return
-    }
-
+  const handleKeyDown = (e: KeyboardEvent, idx: number) => {
+    const next = rovingIndex(e.key, idx, options.length, SEGMENT_KEYS)
+    if (next === undefined) return
     e.preventDefault()
-    const next = options[nextIdx]
-    if (!next) return
-    onChange(next.value)
-    buttonsRef.current[nextIdx]?.focus()
+    onChange(options[next].value)
+    buttonsRef.current[next]?.focus()
   }
 
   return (
-    <div role="radiogroup" aria-label={label} className={['ui-segmented', className].filter(Boolean).join(' ')}>
+    <div role="radiogroup" aria-label={label} className={classNames('ui-segmented', className)}>
       {options.map((opt, idx) => {
         const selected = opt.value === value
         return (
@@ -64,7 +53,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={selected}
-            tabIndex={idx === tabIndexTarget ? 0 : -1}
+            tabIndex={idx === tabbableIndex ? 0 : -1}
             className="ui-segmented-item"
             onClick={() => {
               if (!selected) onChange(opt.value)

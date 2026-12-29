@@ -32,22 +32,18 @@ export interface ThemeScriptOptions {
  * theme-color 的 <meta> 要放在這支腳本前面，它執行時才找得到。
  */
 export function themeInitScript({ storageKey = DEFAULT_STORAGE_KEY, barColors = BAR_COLORS }: ThemeScriptOptions = {}): string {
-  // JSON 字面量再把 < 換掉：值裡有 </script> 也不會提早結束（這支腳本也可能被貼成行內）
-  const lit = (v: string) => JSON.stringify(v).replaceAll('<', '\\u003c')
-  const key = lit(storageKey)
-  const light = lit(barColors.light)
-  const dark = lit(barColors.dark)
-  return `// @ponywen0819/ui-kit theme-init：繪製前套用儲存的主題
-(function () {
+  const toScriptLiteral = (v: string) => JSON.stringify(v).replaceAll('<', '\\u003c')
+  const key = toScriptLiteral(storageKey)
+  const light = toScriptLiteral(barColors.light)
+  const dark = toScriptLiteral(barColors.dark)
+  return `(function () {
   try {
     var t = localStorage.getItem(${key});
     if (t !== 'light' && t !== 'dark') return;
     document.documentElement.dataset.theme = t;
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', t === 'dark' ? ${dark} : ${light});
-  } catch (e) {
-    // 無痕模式／封鎖網站資料：當作「自動」
-  }
+  } catch (e) {}
 })();
 `
 }

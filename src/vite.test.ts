@@ -1,6 +1,6 @@
 import type { HtmlTagDescriptor } from 'vite'
 import { describe, expect, it, vi } from 'vitest'
-import { themeInit } from './vite'
+import { themeInit } from './vite.js'
 
 type Hook = (this: unknown, ...args: unknown[]) => unknown
 const hook = (plugin: ReturnType<typeof themeInit>, name: string) => plugin[name as keyof typeof plugin] as unknown as Hook
@@ -44,9 +44,7 @@ describe('themeInit（Vite 外掛）', () => {
     middleware({ url: '/other.js' }, res, next)
     expect(next).toHaveBeenCalledOnce()
   })
-})
 
-describe('themeInit 的 fileName', () => {
   it('開頭的 / 會拿掉：輸出檔與網址都對', () => {
     const plugin = setup({ fileName: '/js/theme.js', themeColorMeta: false }, '/app/')
     const emitFile = vi.fn()

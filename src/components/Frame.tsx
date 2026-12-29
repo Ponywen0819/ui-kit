@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { classNames } from '../internal/markup.js'
 
 export interface TabBarProps {
   /** nav 的 aria-label */
@@ -10,7 +11,7 @@ export interface TabBarProps {
 /** 底部標籤列，下方自動閃開 safe-bottom。 */
 export function TabBar({ label, children, className }: TabBarProps): ReactElement {
   return (
-    <nav className={['ui-tabbar', className].filter(Boolean).join(' ')} aria-label={label}>
+    <nav className={classNames('ui-tabbar', className)} aria-label={label}>
       {children}
     </nav>
   )
@@ -26,13 +27,12 @@ export const TabBarAction = forwardRef<HTMLButtonElement, TabBarActionProps>(fun
   { label, className, type = 'button', children, ...rest },
   ref,
 ) {
-  // oxlint-disable-next-line react/button-has-type -- type 由 props 給，預設 button
   return (
     <button
       ref={ref}
       type={type}
       aria-label={label}
-      className={['ui-tab-action', className].filter(Boolean).join(' ')}
+      className={classNames('ui-tab-action', className)}
       {...rest}
     >
       <span className="ui-tab-action-circle" aria-hidden="true">
@@ -58,9 +58,7 @@ export function AppFrame({ wide, header, sideNav, tabBar, children, className }:
   const top = wide && header != null
   return (
     <div
-      className={['ui-frame', wide ? 'ui-frame-wide' : 'ui-frame-tabs', top && 'ui-frame-top', className]
-        .filter(Boolean)
-        .join(' ')}
+      className={classNames('ui-frame', wide ? 'ui-frame-wide' : 'ui-frame-tabs', top && 'ui-frame-top', className)}
     >
       {wide ? (header ?? sideNav) : null}
       <main className="ui-frame-main">{children}</main>

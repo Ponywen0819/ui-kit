@@ -33,6 +33,5 @@ export function setTheme(theme: Theme, { storageKey = DEFAULT_STORAGE_KEY, barCo
     if (theme === 'auto') localStorage.removeItem(storageKey)
     else localStorage.setItem(storageKey, theme)
   } catch {
-    // 無痕模式／封鎖網站資料：這次照樣套用，只是下次不會記得
   }
 }

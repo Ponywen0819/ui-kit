@@ -1,7 +1,3 @@
-/*
- * 全站基本樣式：頁面底色與字型、焦點外框、跳到主要內容。
- * 元素的基本樣式用 :where() 壓低優先權，各專案自己的 class 才不用跟它較量。
- */
 body {
   margin: 0;
   background: var(--page);
@@ -9,20 +5,16 @@ body {
   font-family: var(--font);
 }
 
-/* 鍵盤焦點：全站同一種外框（滑鼠點擊不會出現，:focus-visible 由瀏覽器判斷） */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
-/* 程式移過去的焦點（跳到主要內容、tabindex="-1" 的區塊）不畫外框：那裡本來就不是可以按的東西 */
 [tabindex='-1']:focus {
   outline: none;
 }
 
-/* 「跳到主要內容」：平常在畫面外，Tab 到它才出現在左上角 */
 .ui-skip-link {
   position: fixed;
-  /* 出現時閃開上方與左側的瀏海 */
   top: calc(8px + var(--safe-top));
   left: calc(8px + var(--safe-left));
   z-index: 100;
@@ -36,7 +28,7 @@ body {
   transform: translateY(-200%);
 }
 .ui-skip-link:focus-visible {
-  outline: none; /* 本身已經有 2px 的框 */
+  outline: none;
 }
 .ui-skip-link:focus {
   transform: none;

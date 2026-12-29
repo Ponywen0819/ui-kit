@@ -1,6 +1,5 @@
 name: release
 
-# 推 v* tag：檢查、打包，把 .tgz 附在 GitHub Release 上。各專案用那個網址安裝（見 README），安裝時不用建置。
 on:
   push:
     tags: ['v*']

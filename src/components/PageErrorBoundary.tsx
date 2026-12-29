@@ -3,8 +3,7 @@ import { Button } from './Button.js'
 import { Notice } from './Notice.js'
 import { ReaderShell } from './ReaderShell.js'
 
-// 各瀏覽器載入分包（lazy 的頁面）失敗時的訊息：Chrome、Firefox、Safari
-const CHUNK_FAILED = /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i
+const CHUNK_FAILED = /dynamically imported module|Importing a module script failed/i
 
 /** lazy 頁面的程式載不到：多半是新版 service worker 接手、清掉了舊版的分包，也可能是離線又沒有快取。 */
 export function isChunkError(error: unknown): boolean {

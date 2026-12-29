@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { classNames } from '../internal/markup.js'
 
 export interface ChipOption<V extends string = string> {
   value: V
@@ -29,7 +30,7 @@ export function ChipSelect<V extends string>({
   className,
 }: ChipSelectProps<V>): ReactElement {
   return (
-    <div className={['ui-chip-select', className].filter(Boolean).join(' ')} role="group" aria-label={label}>
+    <div className={classNames('ui-chip-select', className)} role="group" aria-label={label}>
       {options.map((opt) => {
         const isSelected = selected.includes(opt.value)
         const isHinted = hinted?.includes(opt.value) ?? false
@@ -38,7 +39,7 @@ export function ChipSelect<V extends string>({
             key={opt.value}
             type="button"
             aria-pressed={isSelected}
-            className={['ui-chip', isHinted && 'ui-chip-hinted'].filter(Boolean).join(' ')}
+            className={classNames('ui-chip', isHinted && 'ui-chip-hinted')}
             onClick={() => onToggle(opt.value)}
           >
             <span>{opt.label}</span>

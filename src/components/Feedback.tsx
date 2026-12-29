@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { classNames, toPercent } from '../internal/markup.js'
 
 export interface SpinnerProps {
   /** 輔助科技唸出的狀態文字，預設「載入中」 */
@@ -14,7 +15,7 @@ export function Spinner({ label = '載入中', size = 20, className }: SpinnerPr
     <span
       role="status"
       aria-label={label}
-      className={['ui-spinner', className].filter(Boolean).join(' ')}
+      className={classNames('ui-spinner', className)}
       style={{ width: size, height: size }}
     />
   )
@@ -32,8 +33,7 @@ export interface ProgressBarProps {
 
 /** 水平進度條（role="progressbar"）。 */
 export function ProgressBar({ value, tone = 'primary', label, className }: ProgressBarProps): ReactElement {
-  const clamped = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0
-  const percent = Math.round(clamped * 100)
+  const percent = Number.isFinite(value) ? toPercent(value) : 0
 
   return (
     <div
@@ -42,7 +42,7 @@ export function ProgressBar({ value, tone = 'primary', label, className }: Progr
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      className={['ui-progress', `ui-progress-${tone}`, className].filter(Boolean).join(' ')}
+      className={classNames('ui-progress', `ui-progress-${tone}`, className)}
     >
       <div className="ui-progress-fill" style={{ width: `${percent}%` }} />
     </div>

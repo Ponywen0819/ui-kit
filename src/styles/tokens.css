@@ -1,40 +1,22 @@
-/*
- * 設計 token：只有 CSS 變數，不碰任何元素。
- *
- * 配色用 light-dark(淺, 深)：沒有 data-theme ＝ 跟系統；theme-init 腳本與 ThemeSelect 才會設 <html data-theme>。
- * mobile-first：預設值就是手機，斷點只往上加 @media (min-width: …)。
- * 寬度、間距、字級都收在變數，斷點只改變數；各元件的規則只「使用」變數，不必每個元件各寫一組 @media。
- * 斷點：768px 平板、1024px 桌機（標頭 sticky）、1100px 兩欄閱讀版面（CSS 變數不能用在 @media 裡，所以寫死）。
- * safe-area token（--safe-*）需要 <meta name="viewport" content="…, viewport-fit=cover"> 才有值，沒有時為 0px。
- */
 :root {
   color-scheme: light dark;
   --text: light-dark(#26292c, #d6d8d9);
   --heading: light-dark(#111315, #f4f4f3);
   --muted: light-dark(#5e6368, #9ba0a5);
 
-  /*
-   * 語意色：base＝字／外框／實心底；-soft＝淡底，上面放 base 色的字；on-＝實心 base 底上的字。
-   * 四組在兩種主題下，base 疊在 --card、--page、-soft 上，以及 on- 疊在 base 上，都有 4.5:1（tokens.test.ts 檢查）。
-   */
-  /* 主要：連結、主要按鈕、選中狀態 */
   --primary: light-dark(#0b666b, #6fc7c3);
   --primary-soft: light-dark(#e1eeee, #1a3231);
   --on-primary: light-dark(#ffffff, #0c1f1e);
-  /* 成功 */
   --success: light-dark(#15803d, #4ade80);
   --success-soft: light-dark(#f0fdf4, #0f2a1a);
   --on-success: light-dark(#ffffff, #052e16);
-  /* 警告 */
   --warning: light-dark(#b45309, #fbbf24);
   --warning-soft: light-dark(#fffbeb, #2a1d05);
   --on-warning: light-dark(#ffffff, #1c1300);
-  /* 危險：淺色在 v0.2 從 #dc2626 加深為 #c81e1e（舊值在 --page 與 --danger-soft 上只有 4.4:1） */
   --danger: light-dark(#c81e1e, #f87171);
   --danger-soft: light-dark(#fef2f2, #3b1212);
   --on-danger: light-dark(#ffffff, #1f0505);
 
-  /* v0.1 的舊名稱：保留為別名，消費端不用改 */
   --link: var(--primary);
   --link-soft: var(--primary-soft);
   --on-link: var(--on-primary);
@@ -42,10 +24,8 @@
   --warn: var(--warning);
 
   --border: light-dark(#d0d2d0, #3a3e42);
-  /* 按鈕、輸入框、選單的外框：要和底色有 3:1 的對比（WCAG 1.4.11），才看得出哪裡可以按、可以輸入 */
   --control-border: light-dark(#7f8488, #73787d);
   --rule: light-dark(#dfe0dd, #2b2e31);
-  /* --page、--card 改了的話，theme-script.ts 的 PAGE_COLORS（BAR_COLORS 同值） 也要一起改（狀態列顏色） */
   --page: light-dark(#f5f5f3, #151617);
   --card: light-dark(#ffffff, #1e2022);
   --callout-bg: light-dark(#fff7ed, #2a1d10);
@@ -53,43 +33,37 @@
   --highlight: light-dark(#fde68a, #5c4a12);
   --font: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial,
     sans-serif;
-  /* 標題用；裝置沒有這些字型時退回系統襯線體 */
   --serif: ui-serif, 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', PMingLiU, serif;
   --mono: Menlo, Consolas, monospace;
 
-  /* 動畫曲線：起步快、收尾柔，給進場與跟手後歸位用；退場維持 ease-in */
   --ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* 瀏海／圓角／home indicator 閃避距離（需搭配 viewport-fit=cover 才有值，否則為 0px） */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* 版面（預設＝手機：卡片滿版、貼齊螢幕左右、無圓角） */
-  /* 手機不設上限：卡片就是整個視窗寬，用 100% 才不會在 720–767px 之間被卡在 720px 而露出一條灰邊 */
   --content-w: 100%;
-  --gutter: 16px; /* 卡片左右 padding */
-  --card-pad-y: 20px; /* 卡片上下 padding */
-  --page-pad-x: 0; /* 卡片外圍留白（套在 .ui-page 上，標頭不受影響）；手機要讓卡片貼邊，所以左右為 0 */
+  --gutter: 16px;
+  --card-pad-y: 20px;
+  --page-pad-x: 0;
   --page-pad-y: 0;
-  --header-h: 45px; /* 標頭列高度（44px 連結＋1px 底線）：sticky 的左欄與捲動定位要閃開它 */
-  --reader-side-w: 236px; /* 兩欄版面的左欄與間距；總寬是 --content-w，右欄 720 */
+  --header-h: 45px;
+  --reader-side-w: 236px;
   --reader-gap: 60px;
   --reader-w: var(--content-w);
-  --ui-row-x: 16px; /* App 列表、小標的左右內距；放在已經有留白的內容欄裡時是 0 */
-  --ui-surface: var(--page); /* 目前這一層的底色：頁面上是 --page，對話框裡是 --card */
-  --section-gap: 28px; /* 區塊與區塊之間（h2 上方） */
-  --measure: 45em; /* 段落最寬：單欄頁很寬，行長不能跟著拉長 */
+  --ui-row-x: 16px;
+  --ui-surface: var(--page);
+  --section-gap: 28px;
+  --measure: 45em;
 
-  /* 字級：手機 15px 起跳，≥768px 才放大，避免在小螢幕一行塞不下幾個字 */
   --fs-body: 15px;
-  --fs-list: 15px; /* 列表內文 */
-  --fs-small: 13px; /* 資料來源、提示 */
-  --fs-control: 14px; /* 按鈕、選單 */
+  --fs-list: 15px;
+  --fs-small: 13px;
+  --fs-control: 14px;
   --fs-h1: 28px;
   --fs-h2: 18px;
-  --lh-body: 1.8; /* 中文長文行高要比英文鬆：1.6 讀久了字會擠在一起 */
+  --lh-body: 1.8;
 }
 
 :root[data-theme='light'] {
@@ -99,7 +73,6 @@
   color-scheme: dark;
 }
 
-/* 平板：內容置中，各頁同寬（換頁時標頭不會左右跳） */
 @media (min-width: 768px) {
   :root {
     --content-w: 1080px;
@@ -114,7 +87,6 @@
   }
 }
 
-/* 桌機：上下留白加大 */
 @media (min-width: 1024px) {
   :root {
     --page-pad-y: 40px;

@@ -33,7 +33,7 @@ export function TocList({ groups, activeId, onLinkClick }: TocListProps): ReactE
             <a
               href={`#${item.id}`}
               title={item.title ?? (typeof item.label === 'string' ? item.label : undefined)}
-              aria-current={activeId !== undefined && item.id === activeId ? 'true' : undefined}
+              aria-current={item.id === activeId ? 'true' : undefined}
               onClick={onLinkClick(item.id)}
             >
               <span className="ui-toc-label">{item.label}</span>
@@ -84,7 +84,6 @@ export function MobileToc({ groups, onLinkClick, summary = '目錄', label }: Mo
     const go = onLinkClick(id)
     return (e: MouseEvent) => {
       go(e)
-      // 帶修飾鍵（新分頁開）時照舊、目錄不收；真的跳過去了才收起來（焦點已移到那一段）
       if (e.defaultPrevented && ref.current) ref.current.open = false
     }
   }

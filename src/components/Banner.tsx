@@ -1,4 +1,5 @@
 import { Children, type ReactElement, type ReactNode } from 'react'
+import { classNames } from '../internal/markup.js'
 
 export type BannerTone = 'info' | 'warn' | 'bad'
 
@@ -15,15 +16,11 @@ export interface BannerProps {
 
 /** 標頭下方一整條的提示（離線、授權快到期…）。內容跟卡片的內文欄對齊。 */
 export function Banner({ tone = 'warn', live = false, className, children }: BannerProps): ReactElement | null {
-  // Children.toArray 會丟掉 null／undefined／boolean：`{a && 'A'}{b && 'B'}` 兩個都不成立時也算空的
-  const empty = Children.toArray(children).every((c) => c === '')
-  if (!live && empty) return null
-  const cls = `ui-banner ui-banner-${tone}${className ? ` ${className}` : ''}`
-  return live ? (
-    <div className={cls} role="status">
-      {empty ? null : children}
+  const isEmpty = Children.toArray(children).every((child) => child === '')
+  if (isEmpty && !live) return null
+  return (
+    <div className={classNames('ui-banner', `ui-banner-${tone}`, className)} role={live ? 'status' : undefined}>
+      {isEmpty ? null : children}
     </div>
-  ) : (
-    <div className={cls}>{children}</div>
   )
 }

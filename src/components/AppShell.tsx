@@ -3,6 +3,7 @@ import { ContentIdContext, CONTENT_ID, type AppLayout } from './content.js'
 import { PageErrorBoundary, type PageErrorLabels } from './PageErrorBoundary.js'
 import { SiteHeader, type PortalLink } from './SiteHeader.js'
 import { ThemeSelect } from './ThemeSelect.js'
+import { classNames } from '../internal/markup.js'
 
 export interface AppShellProps {
   /** 入口網站的連結，放在站名前面（見 SiteHeader） */
@@ -53,8 +54,7 @@ export function AppShell({
 }: AppShellProps): ReactElement {
   const single = layout === 'single'
   const endNode = end === undefined ? <ThemeSelect /> : end
-  // 不改網址，只移焦點：鍵盤使用者跳過頁首（兩欄版面還有一長串目錄）直接到內文
-  const skip = (e: MouseEvent) => {
+  const focusContent = (e: MouseEvent) => {
     const target = document.getElementById(contentId)
     if (!target) return
     e.preventDefault()
@@ -62,14 +62,13 @@ export function AppShell({
   }
   return (
     <ContentIdContext.Provider value={contentId}>
-      <div className={className ? `ui-app ${className}` : 'ui-app'} data-layout={layout}>
-        <a className="ui-skip-link" href={`#${contentId}`} onClick={skip}>
+      <div className={classNames('ui-app', className)} data-layout={layout}>
+        <a className="ui-skip-link" href={`#${contentId}`} onClick={focusContent}>
           {skipLinkLabel}
         </a>
         <SiteHeader portal={portal} brand={brand} nav={nav} navLabel={navLabel} end={endNode} />
         {banners}
         <div className="ui-page">
-          {/* 兩欄版面的主要內容 id 由 ReaderShell 帶；單欄就是整張卡片 */}
           <main className="ui-card" id={single ? contentId : undefined} tabIndex={single ? -1 : undefined}>
             <PageErrorBoundary key={pageKey} reader={!single} labels={errorLabels} onError={onError}>
               {children}

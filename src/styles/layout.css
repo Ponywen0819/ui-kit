@@ -1,13 +1,8 @@
-/* AppShell：標頭、橫幅、卡片 */
-
-/* 標頭列：和頁面同色、下緣一條細線，滿版（內容才受 --content-w 限制） */
 .ui-header {
-  /* 標頭底色延伸到瀏海下，內容從安全區下方開始 */
   padding-top: var(--safe-top);
   background: var(--page);
   border-bottom: 1px solid var(--rule);
 }
-/* 桌機：捲動時標頭蓋在卡片上面；手機直向高度寶貴，不黏 */
 @media (min-width: 1024px) {
   .ui-header {
     position: sticky;
@@ -17,10 +12,9 @@
 }
 .ui-header-nav {
   display: flex;
-  flex-wrap: wrap; /* 窄到 320px 也放不下時寧可換行，也不要撐出水平捲軸 */
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 44px; /* 沒有連結時標頭一樣高 */
-  /* 寬度與左右 padding 跟 .ui-card 一致，並加上左右 safe-area 閃開橫向瀏海 */
+  min-height: 44px;
   box-sizing: border-box;
   max-width: var(--content-w);
   margin: 0 auto;
@@ -32,12 +26,10 @@
   font: 700 21px/1 var(--serif);
   color: var(--heading);
 }
-/* 站名常是回首頁的連結：不要變成藍色底線 */
 .ui-brand a {
   color: inherit;
   text-decoration: none;
 }
-/* 回入口網站：字型、大小跟站名一樣（兩個都是站名），只用灰色區分，後面一條斜線 */
 .ui-brand .ui-portal {
   display: inline-flex;
   align-items: center;
@@ -56,7 +48,6 @@
 .ui-header-nav > a {
   display: inline-flex;
   align-items: center;
-  /* 觸控目標至少 44px 高；水平 padding 讓相鄰連結的點擊區不互相擠壓 */
   min-height: 44px;
   padding: 0 12px;
   color: var(--muted);
@@ -70,7 +61,6 @@
   font-weight: 600;
   box-shadow: inset 0 -2px 0 var(--heading);
 }
-/* 推到導覽列右端 */
 .ui-header-end {
   display: flex;
   align-items: center;
@@ -85,7 +75,6 @@
 .ui-header .ui-select:hover {
   border-color: var(--control-border);
 }
-/* 手機有導覽連結時：站名與右端一列、連結平分下一列 */
 @media (max-width: 767px) {
   .ui-header-nav:has(> a)::before {
     content: '';
@@ -102,21 +91,17 @@
 }
 
 .ui-page {
-  /* 底部加上 --safe-bottom，捲到底時不被 home indicator 蓋住 */
   padding: var(--page-pad-y) var(--page-pad-x) calc(var(--page-pad-y) + var(--safe-bottom));
 }
 
 .ui-card {
   --ui-row-x: 0px;
-  /* 名字沿用舊版：現在是直接放在頁面上的內容欄，沒有底色與圓角 */
   box-sizing: border-box;
   max-width: var(--content-w);
   margin: 0 auto;
-  /* 左右加上 safe-area，橫向螢幕時內文不會被瀏海切到 */
   padding: var(--card-pad-y) calc(var(--gutter) + var(--safe-right)) var(--card-pad-y) calc(var(--gutter) + var(--safe-left));
 }
 
-/* 卡片裡的文字（兩欄版面的右欄也是卡片） */
 :where(.ui-card, .ui-reader-body) h1 {
   margin: 0;
   font-family: var(--serif);
@@ -137,7 +122,7 @@
   margin: 14px 0 6px;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  overflow-wrap: anywhere; /* 原樣顯示的錯誤訊息裡沒有空白的長字串不能撐破卡片 */
+  overflow-wrap: anywhere;
 }
 :where(.ui-card, .ui-reader-body) a {
   color: var(--link);
@@ -152,11 +137,10 @@
 }
 :where(.ui-card, .ui-reader-body) mark {
   background: var(--highlight);
-  color: var(--text); /* 命中的字常在淡灰的次要文字裡：用 inherit 時灰字配黃底對比不夠 */
+  color: var(--text);
   border-radius: 2px;
 }
 
-/* 區塊標題右邊帶一個動作（全部、新增）：<div class="ui-section-head"><h2>…</h2><a>…</a></div> */
 .ui-section-head {
   display: flex;
   align-items: baseline;
@@ -191,15 +175,12 @@
   }
 }
 
-/* 橫幅：標頭下方一條，內容跟內文欄對齊 */
 .ui-banner {
   box-sizing: border-box;
-  /* 左右加上 safe-area，橫向時文字與按鈕不被瀏海遮住 */
   padding: 8px calc(var(--gutter) + var(--safe-right)) 8px calc(var(--gutter) + var(--safe-left));
   font-size: var(--fs-small);
   text-align: center;
 }
-/* live 的橫幅沒內容時整條不佔空間（role=status 要常駐，內容從無到有才會被唸） */
 .ui-banner:empty {
   display: none;
 }
@@ -231,7 +212,7 @@
   .ui-banner button {
     display: inline-flex;
     align-items: center;
-    min-height: 32px; /* 橫幅本身上下還有 8px：整條約 48px，不會比內容還搶眼 */
+    min-height: 32px;
     padding: 0 8px;
   }
 }

@@ -1,22 +1,15 @@
-/*
- * 兩欄閱讀版面（≥1100px）：左側 sticky 的標題與目錄＋右側一整頁往下捲的內文。
- * 內文與窄螢幕完全一樣（依序顯示、用滾輪閱讀）；目錄只負責「現在讀到哪、點一下跳過去」。
- * <1100px 沒有左欄：.ui-toc 不顯示，改用內文裡收合的 .ui-mobile-toc。
- */
 .ui-toc {
   display: none;
 }
 
-/* 窄螢幕的收合目錄 */
 .ui-mobile-toc {
   margin: 0 0 16px;
   border: 1px solid var(--control-border);
   border-radius: 8px;
   font-size: var(--fs-list);
 }
-/* 維持 summary 預設的 list-item：瀏覽器的展開／收合三角形才會在（display:flex 會把它弄不見） */
 .ui-mobile-toc summary {
-  padding: 12px 14px; /* 一行字＋上下內距超過 44px，手指點得到 */
+  padding: 12px 14px;
   line-height: 1.4;
   color: var(--heading);
   font-weight: 600;
@@ -49,7 +42,6 @@
   color: var(--link);
   text-decoration: none;
 }
-/* 沒有空白的長字串（網址、英文長字）不撐破目錄：桌機左欄與手機的收合目錄都是 */
 .ui-toc-label {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -73,13 +65,11 @@
     align-items: start;
   }
 
-  /* 左欄：標題＋目錄。跟著捲動停在標頭下面；目錄比視窗長就自己捲 */
   .ui-reader-side {
     position: sticky;
     top: calc(var(--header-h) + 16px);
     display: flex;
     flex-direction: column;
-    /* 扣掉標頭與上下留白，整頁高度才不會超過視窗 */
     max-height: calc(100vh - var(--header-h) - 2 * var(--page-pad-y) - 8px);
   }
   .ui-toc {
@@ -110,7 +100,6 @@
     color: var(--muted);
     text-decoration: none;
   }
-  /* 標題常很長：最多 2 行，全文在 title 屬性裡 */
   .ui-toc .ui-toc-label {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -125,7 +114,6 @@
     font-weight: 600;
     color: var(--heading);
   }
-  /* 次要資訊不跟著目前項變色變粗 */
   .ui-toc a[aria-current='true'] .ui-toc-meta {
     font-weight: 400;
     color: var(--muted);
@@ -134,21 +122,18 @@
   .ui-reader-side h1 {
     font-size: 30px;
   }
-  /* 列表與第一段的上邊距是留給上面的 h1 的；桌機的 h1 在左欄，不再多空一段 */
   .ui-reader-body > .ui-rows,
   .ui-reader-body > [data-unit]:first-child > h2 {
     margin-top: 0;
   }
 }
 
-/* 點目錄捲過去時停在 sticky 標頭的下面，而不是被它蓋住；標頭從 1024px 起就是 sticky */
 @media (min-width: 1024px) {
   .ui-reader [data-unit],
   .ui-reader [data-unit-group] {
     scroll-margin-top: calc(var(--header-h) + 16px);
   }
 }
-/* 點目錄時平順捲過去；系統設定「減少動態效果」的人不套用 */
 @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
   html:has(.ui-reader) {
     scroll-behavior: smooth;

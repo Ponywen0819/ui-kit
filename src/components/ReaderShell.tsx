@@ -1,5 +1,6 @@
 import { forwardRef, type ReactNode } from 'react'
 import { useContentId } from './content.js'
+import { classNames } from '../internal/markup.js'
 
 export interface ReaderShellProps {
   /** 左欄（≥1100px 才是左欄；窄螢幕排在內文上面）：標題、目錄、搜尋框… */
@@ -15,7 +16,7 @@ export interface ReaderShellProps {
  */
 export const ReaderShell = forwardRef<HTMLDivElement, ReaderShellProps>(function ReaderShell({ side, className, children }, ref) {
   return (
-    <div ref={ref} className={className ? `ui-reader ${className}` : 'ui-reader'}>
+    <div ref={ref} className={classNames('ui-reader', className)}>
       <div className="ui-reader-side">{side}</div>
       <div className="ui-reader-body" id={useContentId()} tabIndex={-1}>
         {children}

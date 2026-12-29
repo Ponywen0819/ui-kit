@@ -1,5 +1,3 @@
-/* Overlay 系統：背景遮罩、Toast、ActionSheet、Confirm、Sheet／Dialog */
-
 .ui-overlay-layer {
   position: fixed;
   inset: 0;
@@ -27,7 +25,6 @@
   animation: ui-fade-in 0.2s ease-out;
 }
 
-/* Toast 容器：不吃點擊，讓背後頁面照常操作；帶 data-ui-overlay-keep 不受 modal inert 影響 */
 @keyframes ui-toast-in {
   from {
     opacity: 0;
@@ -95,7 +92,6 @@
   cursor: pointer;
 }
 
-/* ActionSheet：手機貼底 iOS 卡片群組，平板以上置中寬 400px */
 @keyframes ui-sheet-up {
   from {
     transform: translateY(24px);
@@ -160,7 +156,6 @@
   font-weight: 600;
 }
 
-/* Confirm：置中卡片，寬度上限 320px */
 .ui-confirm {
   position: relative;
   z-index: 1;
@@ -190,7 +185,6 @@
   margin-top: 16px;
 }
 
-/* Sheet／Dialog：手機貼底可調高度，桌面或 dialog 模式置中 */
 @keyframes ui-sheet-down {
   to {
     transform: translateY(100%);
@@ -230,13 +224,12 @@
   flex-direction: column;
   width: min(640px, 100vw - 32px);
   max-height: 85dvh;
-  overflow: hidden; /* 標題列與底部按鈕列有底色，不裁會蓋掉圓角 */
+  overflow: hidden;
   border-radius: 14px;
   background: var(--card);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
   animation: ui-sheet-up 0.26s var(--ui-ease-out);
 }
-/* 退場動畫：sheet 往下滑出、dialog 與背景淡出，期間不攔截點擊 */
 .ui-sheet[data-state='closing'] {
   animation: ui-sheet-down 0.2s ease-in forwards;
   pointer-events: none;
@@ -282,7 +275,6 @@
   min-height: 0;
   padding-bottom: var(--safe-bottom);
 }
-/* 放在 sheet 或 dialog 裡的頁頂標題列不在螢幕瀏海下，清掉 safe-area 的上方與左右 padding */
 .ui-sheet .ui-page-header,
 .ui-dialog .ui-page-header {
   padding-top: 0;
