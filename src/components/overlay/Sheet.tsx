@@ -5,9 +5,7 @@ export type SheetDetent = 'large' | 'full'
 
 export interface SheetProps {
   open: boolean
-  /** 使用者要求關閉且 canClose 通過後呼叫；由父層把 open 改為 false */
   onClose: () => void
-  /** 關閉前詢問（Esc、點背景、往下拖關閉）；回傳 false 就不關 */
   canClose?: () => boolean | Promise<boolean>
   label?: string
   labelledBy?: string
@@ -34,7 +32,6 @@ function prefersReducedMotion(): boolean {
     : false
 }
 
-/** 手機 bottom sheet／桌面置中對話框；sheet 模式支援把手點擊與拖曳切換高度或關閉。 */
 export function Sheet({
   open,
   onClose,
@@ -65,7 +62,6 @@ export function Sheet({
     }
   }
 
-  // 退場結束：聽外層自己的 animationend（忽略子元素冒泡），並以保險計時器兜底
   useEffect(() => {
     if (phase !== 'closing') return
     const el = wrapperRef.current
@@ -100,7 +96,6 @@ export function Sheet({
     if (presentation !== 'sheet') return
     const handle = e.target instanceof Element ? e.target.closest('.ui-sheet-handle, [data-sheet-drag]') : null
     if (!handle) return
-    // 只記錄起點，等真的拉動超過門檻才 capture，避免搶走可拖曳區內按鈕的 click
     dragRef.current = { pointerId: e.pointerId, startY: e.clientY, moved: false, target: handle }
   }
 
@@ -114,7 +109,6 @@ export function Sheet({
       try {
         drag.target.setPointerCapture?.(e.pointerId)
       } catch {
-        /* 指標已失效（如 pointercancel 後）：不 capture 也能繼續拖 */
       }
     }
     setDragY(dy)
@@ -127,7 +121,6 @@ export function Sheet({
     const dy = cancelled ? 0 : e.clientY - drag.startY
 
     if (drag.moved) {
-      // 拖曳放開後瀏覽器可能接著派發 click，先抑制一次避免把把手多切一次
       suppressClickRef.current = true
       setTimeout(() => {
         suppressClickRef.current = false
@@ -139,7 +132,6 @@ export function Sheet({
     }
 
     if (detent === 'large' && dy > 120) {
-      // 保留目前拖曳位移讓退場動畫從手放開處往下滑；若 canClose 拒絕再彈回
       void requestClose().then((ok) => {
         if (!ok) setDragY(0)
       })

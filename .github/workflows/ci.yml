@@ -17,7 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  # 使用的專案有 React 18（car-record），peerDependencies 也宣告支援：型別與測試都在 18 上再跑一次
   react-18:
     runs-on: ubuntu-latest
     steps:

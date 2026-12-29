@@ -1,6 +1,3 @@
-/* App 版面元件：ListItem、ListHeader、SwipeRow、PageHeader、Page、TabBar、AppFrame */
-
-/* 列表 */
 .ui-list {
   list-style: none;
   margin: 0;
@@ -12,7 +9,6 @@
   display: flex;
   align-items: center;
 }
-/* 相鄰項目之間的分隔線從文字區域開始 */
 .ui-list > .ui-item + .ui-item::before,
 .ui-list > .ui-swipe + .ui-swipe::before,
 .ui-list > .ui-item + .ui-swipe::before,
@@ -100,11 +96,10 @@ button.ui-item-main:focus-visible {
   padding-right: var(--ui-row-x);
 }
 
-/* 分組標題：捲動時貼在頁面頂端 */
 .ui-list-header {
   position: sticky;
   top: 0;
-  z-index: 2; /* 蓋過分隔線 */
+  z-index: 2;
   padding: 6px var(--ui-row-x);
   background: var(--ui-surface);
   color: var(--muted);
@@ -112,7 +107,6 @@ button.ui-item-main:focus-visible {
   font-weight: 600;
 }
 
-/* 滑動列 */
 .ui-swipe {
   position: relative;
   overflow: hidden;
@@ -171,7 +165,6 @@ button.ui-item-main:focus-visible {
   transition: transform 0.3s var(--ui-ease-out);
 }
 
-/* 頁頂標題列 */
 .ui-page-header {
   flex-shrink: 0;
   padding-top: var(--safe-top);
@@ -179,7 +172,6 @@ button.ui-item-main:focus-visible {
   padding-right: var(--safe-right);
   background: var(--ui-surface);
 }
-/* 底線畫在留白裡面：手機滿版，寬螢幕跟內容欄同寬 */
 .ui-page-header::after {
   content: '';
   display: block;
@@ -196,7 +188,7 @@ button.ui-item-main:focus-visible {
   display: flex;
   align-items: center;
   flex: none;
-  margin-left: -8px; /* 按鈕的內距往外推，字對齊左緣 */
+  margin-left: -8px;
 }
 .ui-page-header-start:empty {
   display: none;
@@ -211,7 +203,6 @@ button.ui-item-main:focus-visible {
   font: 700 var(--fs-h1) / 1.3 var(--serif);
   color: var(--heading);
 }
-/* 有返回或取消的是下一層頁面、表單：標題小一級 */
 .ui-page-header-start:not(:empty) + .ui-page-title {
   font-size: var(--fs-h2);
 }
@@ -240,7 +231,6 @@ button.ui-item-main:focus-visible {
   cursor: pointer;
 }
 
-/* App 頁面容器與下拉更新 */
 .ui-app-page {
   display: flex;
   flex-direction: column;
@@ -257,7 +247,6 @@ button.ui-item-main:focus-visible {
   overscroll-behavior: contain;
   padding-bottom: var(--safe-bottom);
 }
-/* 有下拉更新時關掉 iOS 原生橡皮筋回彈，避免自訂下拉提示與原生回彈疊在一起 */
 .ui-app-content-refresh {
   overscroll-behavior-y: none;
 }
@@ -268,7 +257,6 @@ button.ui-item-main:focus-visible {
   min-height: 44px;
 }
 
-/* 底部標籤列 */
 .ui-tabbar {
   display: flex;
   flex-shrink: 0;
@@ -302,7 +290,6 @@ button.ui-item-main:focus-visible {
   font-weight: 600;
 }
 
-/* 標籤列中間的主要圓形操作按鈕 */
 .ui-tab-action {
   flex: 1;
   display: flex;
@@ -328,7 +315,6 @@ button.ui-item-main:focus-visible {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
-/* 桌面側欄導覽 */
 .ui-sidenav {
   display: flex;
   flex-direction: column;
@@ -384,7 +370,6 @@ button.ui-item-main:focus-visible {
   color: var(--muted);
 }
 
-/* 下拉選單 */
 .ui-menu-wrap {
   position: relative;
   display: inline-block;
@@ -437,7 +422,6 @@ button.ui-item-main:focus-visible {
   color: var(--muted);
 }
 
-/* App 主外框：寬螢幕頂端導覽或側欄、窄螢幕底部標籤列 */
 .ui-frame {
   display: flex;
   height: 100dvh;
@@ -445,7 +429,6 @@ button.ui-item-main:focus-visible {
 .ui-frame-tabs {
   flex-direction: column;
 }
-/* 底部已經有 TabBar 閃開 safe-bottom，內頁不用重複加 */
 .ui-frame-tabs .ui-app-content {
   padding-bottom: 0;
 }
@@ -456,7 +439,6 @@ button.ui-item-main:focus-visible {
 .ui-frame-top {
   flex-direction: column;
 }
-/* 寬螢幕：頁標題與內容置中在同一欄，跟 AppShell 的頁面同寬 */
 .ui-frame-wide :is(.ui-page-header, .ui-app-content) {
   padding-inline: max(var(--gutter), calc((100% - var(--content-w)) / 2 + var(--gutter)));
 }
@@ -476,7 +458,6 @@ button.ui-item-main:focus-visible {
   min-height: 0;
 }
 
-/* 有底部標籤列時，toast 往上閃開 tab bar */
 :root:has(.ui-frame-tabs) {
   --ui-toast-bottom: calc(50px + var(--safe-bottom) + 8px);
 }

@@ -9,11 +9,9 @@ export interface ButtonClassOptions {
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
-  /** 滿寬按鈕（display: flex; width: 100%） */
   block?: boolean
 }
 
-/** 按鈕的 class：給要長得像按鈕的連結（例如 router 的 Link）用。 */
 export function buttonClass(variant: ButtonVariant = 'default', extra?: string | ButtonClassOptions): string {
   const variantClass = variant !== 'default' && `ui-btn-${variant}`
   if (typeof extra === 'object' && extra !== null) {
@@ -22,12 +20,10 @@ export function buttonClass(variant: ButtonVariant = 'default', extra?: string |
   return ['ui-btn', variantClass, extra].filter(Boolean).join(' ')
 }
 
-/** 預設 type="button"：放在 form 裡也不會意外送出。 */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'default', block, className, type = 'button', ...rest },
   ref,
 ) {
-  // oxlint-disable-next-line react/button-has-type -- type 由 props 給，預設 button
   return (
     <button
       ref={ref}

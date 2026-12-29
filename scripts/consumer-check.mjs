@@ -1,6 +1,3 @@
-// 從使用者的角度檢查打包好的 tarball：裝進一個暫存專案，用 React 18 與 19 的型別、bundler 與舊的 node 解析各 tsc 一次。
-// 防的是「原始碼在這個 repo 的 React 19 下能編譯，但產出的 .d.ts 在使用的專案（例如 React 18 的 car-record）裡壞掉」。
-// 需要先 npm run build；會連網安裝套件。
 import { execSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -68,8 +65,6 @@ export default defineConfig({ plugins: [themeInit({ fileName: 'theme.js', barCol
       files: ['app.tsx', 'vite.config.ts'],
     })
   writeFileSync(join(dir, 'tsconfig.bundler.json'), tsconfig('Bundler', 'ESNext'))
-  // 舊的 node 解析不看 exports：靠 package.json 的 types 找到主入口的型別。
-  // vite 本身要求 Bundler／Node16，所以這組不放 vite.config，/vite 子路徑（typesVersions）也就不在這裡驗
   writeFileSync(join(dir, 'tsconfig.node10.json'), JSON.stringify({ ...JSON.parse(tsconfig('Node10', 'ESNext')), files: ['app.tsx'] }))
 
   for (const react of ['18', '19']) {

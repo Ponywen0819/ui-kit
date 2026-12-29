@@ -9,12 +9,10 @@ export interface SegmentedControlProps<T extends string = string> {
   value: T
   options: readonly SegmentOption<T>[]
   onChange: (value: T) => void
-  /** radiogroup 的 aria-label */
   label: string
   className?: string
 }
 
-/** 分段切換器：radiogroup + roving tabindex，方向鍵／Home／End 可移動並直接選取。 */
 export function SegmentedControl<T extends string>({
   value,
   options,
@@ -24,7 +22,6 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>): ReactElement {
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
   const selectedIndex = options.findIndex((opt) => opt.value === value)
-  // 萬一目前值不在清單裡，讓第一個選項留在 Tab 順序，鍵盤仍進得去
   const tabIndexTarget = selectedIndex >= 0 ? selectedIndex : 0
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {

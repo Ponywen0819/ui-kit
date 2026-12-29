@@ -1,12 +1,9 @@
-/* 按鈕、選單、輸入框、訊息。不含 base.css 的全站樣式（body、焦點外框），跟其他 UI 框架並用時也可以只載這支＋tokens.css */
-
 .ui-loading,
 .ui-muted {
   color: var(--muted);
 }
 
 .ui-btn {
-  /* <a> 套用時也跟 <button> 一樣：同樣的盒模型、字置中（觸控的 min-height 下也是） */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18,7 +15,7 @@
   color: var(--text);
   font: inherit;
   font-size: var(--fs-control);
-  text-decoration: none; /* 連結套用 .ui-btn 時 */
+  text-decoration: none;
   cursor: pointer;
   transition: transform 0.15s var(--ui-ease-out);
 }
@@ -46,7 +43,6 @@
   display: flex;
   width: 100%;
 }
-/* 一排按鈕：放不下（窄螢幕、字放大）就換行，不要把頁面撐出水平捲軸 */
 .ui-actions {
   display: flex;
   flex-wrap: wrap;
@@ -54,7 +50,6 @@
   margin: 12px 0;
 }
 
-/* 選單與輸入框：外框 3:1、底色吃 --card（放在灰底的左欄時，透明底的外框對比不夠） */
 .ui-select,
 .ui-input {
   border: 1px solid var(--control-border);
@@ -78,7 +73,6 @@ textarea.ui-input {
   min-height: 72px;
   line-height: 1.5;
 }
-/* 日期／時間輸入：關掉 iOS 原生膠囊外觀，讓高度與對齊跟其他欄位一致 */
 .ui-input[type='date'],
 .ui-input[type='time'],
 .ui-input[type='datetime-local'],
@@ -94,14 +88,13 @@ textarea.ui-input {
   text-align: left;
 }
 
-/* 操作結果的一行訊息：先佔好一行高，出現時版面不跳 */
 .ui-msg {
   min-height: 1.5em;
   margin: 6px 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--muted);
-  overflow-wrap: anywhere; /* 錯誤訊息可能帶沒有空白的長字串（路徑、token 片段） */
+  overflow-wrap: anywhere;
 }
 .ui-msg-ok {
   color: var(--ok);
@@ -110,14 +103,12 @@ textarea.ui-input {
   color: var(--danger);
 }
 
-/* 線條圖示：不隨 flex 壓縮，跟相鄰文字對齊 */
 .ui-icon {
   display: inline-block;
   flex-shrink: 0;
   vertical-align: middle;
 }
 
-/* 36×20 開關：用原生 checkbox 保留鍵盤與表單語意 */
 .ui-switch {
   appearance: none;
   position: relative;
@@ -162,7 +153,6 @@ textarea.ui-input {
   opacity: 0.5;
 }
 
-/* 分段切換器：灰底、等寬平分、選中項浮起 */
 .ui-segmented {
   display: flex;
   gap: 2px;
@@ -196,7 +186,6 @@ textarea.ui-input {
   outline-offset: -2px;
 }
 
-/* 表單欄位：label、控制項、hint／error 垂直排列 */
 .ui-field {
   display: flex;
   flex-direction: column;
@@ -232,7 +221,6 @@ textarea.ui-input {
   font-size: var(--fs-control);
 }
 
-/* 多選膠囊按鈕群組 */
 .ui-chip-select {
   display: flex;
   flex-wrap: wrap;
@@ -265,7 +253,6 @@ textarea.ui-input {
   background: var(--warning);
 }
 
-/* 載入轉圈：單一圓環旋轉 */
 @keyframes ui-spin {
   to {
     transform: rotate(360deg);
@@ -280,7 +267,6 @@ textarea.ui-input {
   animation: ui-spin 0.8s linear infinite;
 }
 
-/* 水平進度條：4px 高圓角 */
 .ui-progress {
   overflow: hidden;
   width: 100%;
@@ -325,13 +311,11 @@ textarea.ui-input {
   }
 }
 
-/* 手指點的裝置：按鈕、選單、輸入框、分段切換至少 44px 高；字級 16px，iOS Safari 在小於 16px 的表單元件 focus 時會自動放大頁面。
-   按鈕間距拉開，避免誤觸旁邊那顆 */
 @media (pointer: coarse) {
   .ui-btn,
   .ui-select,
   .ui-input,
-  .ui-input[type], /* 蓋過上面日期欄的 40px */
+  .ui-input[type],
   .ui-segmented-item,
   .ui-chip {
     min-height: 44px;
@@ -343,7 +327,6 @@ textarea.ui-input {
   .ui-actions {
     gap: 12px;
   }
-  /* 開關本身維持 36×20，觸控範圍往外擴到 44px 高 */
   .ui-switch::before {
     content: '';
     position: absolute;

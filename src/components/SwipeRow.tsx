@@ -7,7 +7,6 @@ export interface SwipeAction {
   label: string
   tone?: SwipeTone
   onTrigger: () => void
-  /** 一路滑超過 180px 時直接觸發並收合 */
   fullSwipe?: boolean
 }
 
@@ -23,7 +22,6 @@ const DIRECTION_THRESHOLD = 8
 const OPEN_THRESHOLD = 40
 const FULL_SWIPE_THRESHOLD = 180
 
-// 同一時間只允許一列滑開，記錄目前開著那一列的收合函式
 let openRowClose: (() => void) | null = null
 
 interface SwipeDragState {
@@ -40,7 +38,6 @@ function dampOffset(raw: number): number {
   return Math.sign(raw) * (ACTION_WIDTH + (abs - ACTION_WIDTH) * 0.35)
 }
 
-/** 可左右滑出動作按鈕的列表列（<li>）。 */
 export function SwipeRow({ start, end, children, className }: SwipeRowProps): ReactElement {
   const [openSide, setOpenSide] = useState<'start' | 'end' | null>(null)
   const [offset, setOffset] = useState(0)
@@ -54,7 +51,6 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
   const hasStart = Boolean(start)
   const hasEnd = Boolean(end)
 
-  // React 18 不支援 JSX 的 inert prop，改由 effect 直接操作 DOM 屬性
   useEffect(() => {
     const syncInert = (el: HTMLDivElement | null, active: boolean) => {
       if (!el) return
@@ -120,7 +116,6 @@ export function SwipeRow({ start, end, children, className }: SwipeRowProps): Re
         try {
           e.currentTarget.setPointerCapture?.(e.pointerId)
         } catch {
-          /* 指標已失效（如 pointercancel 後）：不 capture 也能繼續拖 */
         }
       } else {
         drag.axis = 'y'

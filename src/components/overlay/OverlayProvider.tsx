@@ -19,7 +19,6 @@ export type ToastTone = 'success' | 'warning' | 'danger'
 export interface ToastOptions {
   message: string
   tone?: ToastTone
-  /** 自動消失毫秒數，預設 2000；傳 0 表示不自動消失 */
   duration?: number
   position?: 'top' | 'bottom'
   action?: { label: string; onClick: () => void }
@@ -73,7 +72,6 @@ const OverlayContext = createContext<OverlayContextValue | null>(null)
 
 const MAX_TOASTS_PER_POSITION = 3
 
-/** 掛在 App 最外層，提供 toast、action sheet、confirm 的容器與 hook。 */
 export function OverlayProvider({ children }: { children: ReactNode }): ReactElement {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [actionSheet, setActionSheet] = useState<ActionSheetRequest | null>(null)
@@ -101,7 +99,6 @@ export function OverlayProvider({ children }: { children: ReactNode }): ReactEle
       setToasts((prev) => {
         const samePos = prev.filter((item) => item.position === position)
         let next = prev
-        // 同一位置最多 3 則：超過時先拿掉最舊的並清掉計時器
         if (samePos.length >= MAX_TOASTS_PER_POSITION) {
           const dropCount = samePos.length - MAX_TOASTS_PER_POSITION + 1
           const droppedIds = new Set(samePos.slice(0, dropCount).map((item) => item.id))
@@ -329,7 +326,6 @@ function ConfirmModal({
         </p>
       )}
       <div className="ui-confirm-actions">
-        {/* 預設焦點在取消，避免破壞性動作被 Enter 誤觸 */}
         <Button variant="default" data-autofocus="" onClick={() => onFinish(false)}>
           {opts.cancelText ?? '取消'}
         </Button>

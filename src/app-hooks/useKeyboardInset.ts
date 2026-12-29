@@ -2,10 +2,6 @@ import { useEffect, useState } from 'react'
 
 const MIN_INSET = 60
 
-/**
- * 計算螢幕鍵盤佔掉的高度（layout viewport 被 visual viewport 蓋住的部分）。
- * iOS 獨立 PWA 開鍵盤時不會縮短 layout viewport，固定在底部的工具列需要用這個值往上閃開。
- */
 export function computeKeyboardInset(
   layoutHeight: number,
   vv: { height: number; offsetTop: number } | null | undefined,

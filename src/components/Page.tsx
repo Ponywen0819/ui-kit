@@ -15,12 +15,10 @@ export interface PageHeaderProps {
   title: ReactNode
   start?: ReactNode
   end?: ReactNode
-  /** 第二列內容（例如 SegmentedControl） */
   children?: ReactNode
   className?: string
 }
 
-/** App 頁頂標題列：標題靠左，有 start（返回、取消）時小一級；上方自動閃開 safe-top。 */
 export function PageHeader({ title, start, end, children, className }: PageHeaderProps): ReactElement {
   return (
     <header className={['ui-page-header', className].filter(Boolean).join(' ')}>
@@ -36,12 +34,10 @@ export function PageHeader({ title, start, end, children, className }: PageHeade
 
 export type HeaderButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 
-/** 頁頂透明按鈕：至少 44px 高。 */
 export const HeaderButton = forwardRef<HTMLButtonElement, HeaderButtonProps>(function HeaderButton(
   { className, type = 'button', ...rest },
   ref,
 ) {
-  // oxlint-disable-next-line react/button-has-type -- type 由 props 給，預設 button
   return <button ref={ref} type={type} className={['ui-header-btn', className].filter(Boolean).join(' ')} {...rest} />
 })
 
@@ -49,7 +45,6 @@ export interface BackButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   label?: string
 }
 
-/** 頁頂返回按鈕（左箭頭加文字）。 */
 export const BackButton = forwardRef<HTMLButtonElement, BackButtonProps>(function BackButton(
   { label = '返回', ...rest },
   ref,
@@ -67,14 +62,12 @@ const PULL_THRESHOLD = 80
 export interface PageProps {
   header?: ReactNode
   children?: ReactNode
-  /** 下拉更新回呼；觸發期間頂端顯示 Spinner，Promise 結束後自動收合 */
   onRefresh?: () => Promise<void>
   className?: string
   hidden?: boolean
   contentRef?: Ref<HTMLDivElement>
 }
 
-/** 獨立捲動的 App 頁面容器，支援下拉更新。 */
 export function Page({ header, children, onRefresh, className, hidden, contentRef }: PageProps): ReactElement {
   const [pullY, setPullY] = useState(0)
   const [refreshing, setRefreshing] = useState(false)

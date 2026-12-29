@@ -8,10 +8,8 @@ export interface MenuItem {
 }
 
 export interface MenuButtonProps {
-  /** 選單的 aria-label */
   label: string
   items: readonly MenuItem[]
-  /** 觸發按鈕的內容 */
   children: ReactNode
   buttonClassName?: string
   className?: string
@@ -19,7 +17,6 @@ export interface MenuButtonProps {
   align?: 'start' | 'end'
 }
 
-/** WAI-ARIA 下拉選單按鈕：支援方向鍵循環、Home／End、Esc 還焦點、Tab／點外面自動關閉。 */
 export function MenuButton({
   label,
   items,
@@ -96,7 +93,6 @@ export function MenuButton({
       setOpen(false)
       triggerRef.current?.focus()
     } else if (e.key === 'Tab') {
-      // 不攔預設行為，讓焦點自然離開並收起選單
       setOpen(false)
     }
   }
