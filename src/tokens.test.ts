@@ -6,6 +6,7 @@ const mobileRootBlock = /:root\s*\{([\s\S]*?)\n\}/.exec(tokens)?.[1] ?? ''
 
 const decl = (name: string) => new RegExp(`(?:^|[;\\s])${name}\\s*:\\s*([^;]+);`).exec(mobileRootBlock)?.[1].trim()
 
+/** light-dark(#淺, #深) → [淺, 深]；var(--x) 會跟著解開 */
 function lightDarkPair(name: string, depth = 0): [string, string] {
   const v = decl(name)
   if (!v) throw new Error(`${name} 沒有定義在 :root`)

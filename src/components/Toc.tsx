@@ -4,11 +4,14 @@ import type { LinkClickHandler } from './useSectionNav.js'
 export interface TocItem {
   id: string
   label: ReactNode
+  /** 滑鼠停留時的全文（label 是字串時預設就是它；桌機目錄最多顯示兩行） */
   title?: string
+  /** 靠右的次要資訊（例如份數） */
   meta?: ReactNode
 }
 
 export interface TocGroup {
+  /** 分組小標；沒有就不顯示 */
   label?: ReactNode
   items: TocItem[]
 }
@@ -19,6 +22,7 @@ export interface TocListProps {
   onLinkClick: LinkClickHandler
 }
 
+/** 目錄的各組（小標＋每項）。桌機的 Toc 與手機的 MobileToc 共用。 */
 export function TocList({ groups, activeId, onLinkClick }: TocListProps): ReactElement {
   return <>{groups.map((group, gi) => (
     <div key={gi}>
@@ -48,9 +52,11 @@ export function TocList({ groups, activeId, onLinkClick }: TocListProps): ReactE
 }
 
 export interface TocProps extends TocListProps {
+  /** nav 的無障礙名稱 */
   label: string
 }
 
+/** 兩欄版面左欄的目錄（≥1100px 才顯示）。ref 給 useSectionNav 的 navRef。 */
 export const Toc = forwardRef<HTMLElement, TocProps>(function Toc({ label, ...list }, ref) {
   return (
     <nav ref={ref} className="ui-toc" aria-label={label}>
@@ -62,10 +68,16 @@ export const Toc = forwardRef<HTMLElement, TocProps>(function Toc({ label, ...li
 export interface MobileTocProps {
   groups: TocGroup[]
   onLinkClick: LinkClickHandler
+  /** 收合列的文字 */
   summary?: ReactNode
+  /** nav 的無障礙名稱 */
   label: string
 }
 
+/**
+ * 窄螢幕（<1100px，沒有左欄）的目錄：內文上面一個收合的區塊，點了就跳過去並收起來，捲回來時不會擋住內文。
+ * 手指點得到：收合列與每一項都超過 40px 高。
+ */
 export function MobileToc({ groups, onLinkClick, summary = '目錄', label }: MobileTocProps): ReactElement {
   const ref = useRef<HTMLDetailsElement>(null)
   const jump: LinkClickHandler = (id) => {

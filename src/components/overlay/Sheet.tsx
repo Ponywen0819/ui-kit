@@ -8,7 +8,9 @@ export type SheetDetent = 'large' | 'full'
 
 export interface SheetProps {
   open: boolean
+  /** 使用者要求關閉且 canClose 通過後呼叫；由父層把 open 改為 false */
   onClose: () => void
+  /** 關閉前詢問（Esc、點背景、往下拖關閉）；回傳 false 就不關 */
   canClose?: () => boolean | Promise<boolean>
   label?: string
   labelledBy?: string
@@ -34,6 +36,7 @@ function useGuardedClose({ canClose, onClose }: Pick<SheetProps, 'canClose' | 'o
   }
 }
 
+/** 手機 bottom sheet／桌面置中對話框；sheet 模式支援把手點擊與拖曳切換高度或關閉。 */
 export function Sheet({
   open,
   onClose,

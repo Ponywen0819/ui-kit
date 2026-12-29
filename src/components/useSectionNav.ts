@@ -2,15 +2,20 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObje
 import { BREAKPOINTS, mediaUp } from '../breakpoints.js'
 import { isPlainLeftClick } from '../internal/pointer.js'
 
+/** 兩欄版面的斷點（styles/reader.css 用同一個值）。 */
 export const READER_MIN_WIDTH = BREAKPOINTS.reader
 
+/** 現在是不是兩欄版面。沒有 matchMedia（jsdom）時當作寬螢幕，鍵盤切換才測得到。 */
 export const isReaderWide = () => window.matchMedia?.(mediaUp('reader')).matches ?? true
 
 export type LinkClickHandler = (id: string) => (e: MouseEvent) => void
 
 export interface SectionNav {
+  /** 目前讀到的那一段 */
   activeId: string
+  /** 跳到某一段（改 #hash、捲過去、焦點移過去） */
   goTo: (id: string) => void
+  /** 目錄連結的 onClick：帶修飾鍵（新分頁開）時照舊 */
   onLinkClick: LinkClickHandler
 }
 
@@ -93,6 +98,15 @@ function useHashNavigation(ids: string[], jumpTo: (id: string) => void, scrollTo
   }, [ids, scrollTo])
 }
 
+/**
+ * 目錄與內文的連動：目前項、點擊捲動、#hash、scroll-spy（只在兩欄版面）。
+ *
+ * - 內文每一段要帶 `data-unit="<id>"`（不用 id：自己捲動才能避開 sticky 標頭），建議再加 tabIndex={-1} 讓焦點移得過去。
+ * - 一組的小標題帶 `data-unit-group`：跳到該組第一段時會捲到小標題，才看得出它屬於哪一組。
+ * - navRef 是目錄的捲動容器：目前項跑出去時只捲目錄自己。
+ * - 頁面本身（window）要是捲動的那一層：scroll-spy 聽的是 window 的捲動，內文放在自己會捲的容器裡（例如 Ionic 的 IonContent）時目前項不會跟著變，點擊跳轉仍然可用。
+ * - 用的是 #hash：HashRouter（網址本身就在 # 後面）不適用。
+ */
 export function useSectionNav(
   ids: string[],
   rootRef: RefObject<HTMLElement | null>,

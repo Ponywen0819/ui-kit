@@ -4,6 +4,7 @@ import { classNames } from '../internal/markup.js'
 import { isPlainLeftClick } from '../internal/pointer.js'
 
 export interface SideNavProps {
+  /** nav 的 aria-label */
   label: string
   header?: ReactNode
   footer?: ReactNode
@@ -11,6 +12,7 @@ export interface SideNavProps {
   className?: string
 }
 
+/** 桌面側欄導覽容器，搭配 SideNavLink 使用。 */
 export function SideNav({ label, header, footer, children, className }: SideNavProps): ReactElement {
   return (
     <nav className={classNames('ui-sidenav', className)} aria-label={label}>
@@ -24,12 +26,16 @@ export function SideNav({ label, header, footer, children, className }: SideNavP
 export interface SideNavLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   href: string
   icon?: IconName
+  /** 目前頁面時標記 aria-current="page" */
   current?: boolean
+  /** 給眼睛看的快捷鍵提示（aria-hidden） */
   shortcut?: string
+  /** 一般左鍵點擊時攔截並呼叫（帶修飾鍵或中鍵則交給瀏覽器開新分頁） */
   onNavigate?: (href: string) => void
   children: ReactNode
 }
 
+/** 側欄導覽項目（<li><a>）。 */
 export function SideNavLink({
   href,
   icon,

@@ -12,6 +12,7 @@ export interface Fetched<T> {
   loading: boolean
 }
 
+/** deps 變了就重新載入；前一次還沒回來的結果會被丟掉，不會蓋掉新的。 */
 export function useFetch<T>(load: () => Promise<T>, deps: readonly unknown[]): Fetched<T> {
   const [state, setState] = useState<Fetched<T>>({ loading: true })
   useEffect(() => {

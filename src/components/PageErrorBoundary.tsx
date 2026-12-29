@@ -5,6 +5,7 @@ import { ReaderShell } from './ReaderShell.js'
 
 const CHUNK_FAILED = /dynamically imported module|Importing a module script failed/i
 
+/** lazy 頁面的程式載不到：多半是新版 service worker 接手、清掉了舊版的分包，也可能是離線又沒有快取。 */
 export function isChunkError(error: unknown): boolean {
   return error instanceof Error && CHUNK_FAILED.test(error.message)
 }
@@ -27,6 +28,7 @@ export const PAGE_ERROR_LABELS: PageErrorLabels = {
 
 export interface PageErrorBoundaryProps {
   children: ReactNode
+  /** 兩欄版面：錯誤畫面放進 ReaderShell，主要內容 id 與外框還在 */
   reader?: boolean
   labels?: Partial<PageErrorLabels>
   onError?: (error: unknown, info: ErrorInfo) => void
@@ -46,6 +48,10 @@ function Failed({ error, labels }: { error: unknown; labels: PageErrorLabels }):
   )
 }
 
+/**
+ * 頁面（含 lazy 載入）出錯時只換掉內容區，頁首與導覽照常能用。
+ * 換頁要重來：給它 key（AppShell 的 pageKey 就是這樣用）。
+ */
 export class PageErrorBoundary extends Component<PageErrorBoundaryProps, { error: unknown }> {
   state: { error: unknown } = { error: null }
 

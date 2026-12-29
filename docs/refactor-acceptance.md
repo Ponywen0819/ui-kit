@@ -8,7 +8,7 @@
 
 | # | 目標 | 怎麼驗 | 基準 |
 |---|---|---|---|
-| 1 | 所有原始碼、測試、腳本、CSS、workflow 都沒有註解，包含 `oxlint-disable`、`@ts-expect-error`、`@vitest-environment` | 用 parser 列出註解，總數為 0 | 342 |
+| 1 | 所有原始碼、測試、腳本、CSS、workflow 只留 JSDoc，沒有其他註解，包含 `oxlint-disable`、`@ts-expect-error`、`@vitest-environment` | 列出 JSDoc 以外的註解，總數為 0；原有 JSDoc 都在 | 342 |
 | 2 | 公開 API 不變：匯出名稱相同，每個匯出的型別新舊互相可指派 | 重構前後的 `dist` 並排做型別檢查 | v0.7.1 的 `dist` |
 | 3 | 畫面結構不變 | 重構前後的 `dist` 用同一組 props 渲染，HTML 完全相同 | v0.7.1 的 `dist` |
 | 4 | 樣式不變 | 每支 CSS 壓縮後與重構前完全相同 | v0.7.1 的 `dist/styles` |
@@ -33,7 +33,7 @@
 
 | # | 結果 |
 |---|---|
-| 1 | 註解 342 → 0 |
+| 1 | JSDoc 以外的註解為 0；原有 144 段 JSDoc 留 143 段，少的一段屬於已刪除的 `wrapperClassName` |
 | 2 | 匯出 63 個值、66 個型別，名稱相同，型別新舊互相可指派 |
 | 3 | 1414 組渲染結果全部相同（`useId` 流水號正規化後比對） |
 | 4 | 9 支 CSS 壓縮後全部相同 |
@@ -52,4 +52,3 @@
 
 - toast 的倒數從它出現在畫面上開始算，原本從呼叫 `toast()` 開始算。
 - `theme-init.js` 的輸出不再帶註解。
-- 發佈的 `.d.ts` 不再帶 JSDoc，編輯器滑過 props 時看不到說明，要看 README。

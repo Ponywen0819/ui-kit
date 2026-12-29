@@ -11,12 +11,14 @@ export interface SegmentedControlProps<T extends string = string> {
   value: T
   options: readonly SegmentOption<T>[]
   onChange: (value: T) => void
+  /** radiogroup 的 aria-label */
   label: string
   className?: string
 }
 
 const SEGMENT_KEYS: RovingKeys = { next: ['ArrowRight', 'ArrowDown'], previous: ['ArrowLeft', 'ArrowUp'] }
 
+/** 分段切換器：radiogroup + roving tabindex，方向鍵／Home／End 可移動並直接選取。 */
 export function SegmentedControl<T extends string>({
   value,
   options,

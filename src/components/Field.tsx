@@ -9,6 +9,7 @@ export interface FieldControlProps {
 
 export interface FieldProps {
   label: ReactNode
+  /** 控制項右側的單位後綴（例如 km、元） */
   suffix?: ReactNode
   hint?: ReactNode
   error?: ReactNode
@@ -25,6 +26,7 @@ function controlProps(id: string, descriptionIds: (string | false)[], invalid: b
   }
 }
 
+/** 表單欄位包裝：自動把 label、suffix、hint、error 用 id／aria-describedby 串到內部的控制項。 */
 export function Field({ label, suffix, hint, error, children, className }: FieldProps): ReactElement {
   const id = useId()
   const suffixId = hasContent(suffix) && `${id}-suffix`

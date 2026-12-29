@@ -12,6 +12,7 @@ interface OverlayContextValue {
 
 const OverlayContext = createContext<OverlayContextValue | null>(null)
 
+/** 掛在 App 最外層，提供 toast、action sheet、confirm 的容器與 hook。 */
 export function OverlayProvider({ children }: { children: ReactNode }): ReactElement {
   const { toasts, toast, dismissToast } = useToastQueue()
   const actionSheet = useModalRequest<ActionSheetOptions, ActionSheetButton | null>(null)

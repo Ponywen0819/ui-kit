@@ -20,8 +20,10 @@ export interface MenuItem {
 }
 
 export interface MenuButtonProps {
+  /** 選單的 aria-label */
   label: string
   items: readonly MenuItem[]
+  /** 觸發按鈕的內容 */
   children: ReactNode
   buttonClassName?: string
   className?: string
@@ -45,6 +47,7 @@ function useOutsidePress(ref: RefObject<HTMLElement | null>, active: boolean, on
   }, [ref, active, onPress])
 }
 
+/** WAI-ARIA 下拉選單按鈕：支援方向鍵循環、Home／End、Esc 還焦點、Tab／點外面自動關閉。 */
 export function MenuButton({
   label,
   items,

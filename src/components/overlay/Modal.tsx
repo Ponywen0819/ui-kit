@@ -9,9 +9,13 @@ export interface ModalProps {
   ariaLabelledBy?: string
   ariaDescribedBy?: string
   onRequestClose: () => void
+  /** 退場動畫中：立刻停用 modal 行為（還原焦點與兄弟 inert），並讓容器本身 inert／aria-hidden */
   closing?: boolean
+  /** 套在覆蓋層容器上的 class（控制置底或置中排版） */
   layerClassName?: string
+  /** 套在 role="dialog" 元素本身的 class */
   panelClassName?: string
+  /** 若需在外層包裝掛載樣式或事件（例如 Sheet 拖曳），用 renderWrapper 自訂 */
   renderWrapper?: (dialogNode: ReactElement) => ReactElement
   children: ReactNode
 }
@@ -23,6 +27,13 @@ function createContainer(): HTMLDivElement | null {
   return container
 }
 
+/**
+ * 所有 modal overlay 的共用基礎：
+ * - createPortal 到 document.body 下獨立容器
+ * - 開啟時把其他直屬子元素設 inert（帶 data-ui-overlay-keep 的 toast 除外）
+ * - 焦點自動移入 [data-autofocus] 或第一個可聚焦元素，Tab 在內循環，關閉時還原焦點
+ * - Esc 與點背景只通知最上層
+ */
 export function Modal({
   role = 'dialog',
   ariaLabel,

@@ -5,7 +5,9 @@ export { BAR_COLORS, PAGE_COLORS, DEFAULT_STORAGE_KEY, themeInitScript } from '.
 export type { SchemeColors, ThemeScriptOptions } from './theme-script.js'
 
 export interface ThemeInitOptions extends ThemeScriptOptions {
+  /** 輸出的檔名（放在網站根目錄、跟著 base），預設 `theme-init.js` */
   fileName?: string
+  /** 一併在 <head> 放兩個 theme-color（依系統的淺色／深色），預設 true；index.html 自己有寫的話設 false */
   themeColorMeta?: boolean
 }
 
@@ -17,6 +19,10 @@ function themeColorTags(colors: SchemeColors): HtmlTagDescriptor[] {
   }))
 }
 
+/**
+ * Vite 外掛：輸出 theme-init.js（dev server 也提供），並在 index.html 的 <head> 最前面插入兩個
+ * theme-color、最後面插入 <script src>。用外部檔而不是行內 script，CSP 不用放寬。
+ */
 export function themeInit(options: ThemeInitOptions = {}): Plugin {
   const fileName = (options.fileName ?? 'theme-init.js').replace(/^\/+/, '')
   const code = themeInitScript(options)

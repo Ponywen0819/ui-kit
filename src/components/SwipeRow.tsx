@@ -9,6 +9,7 @@ export interface SwipeAction {
   label: string
   tone?: SwipeTone
   onTrigger: () => void
+  /** 一路滑超過 180px 時直接觸發並收合 */
   fullSwipe?: boolean
 }
 
@@ -19,6 +20,7 @@ export interface SwipeRowProps {
   className?: string
 }
 
+/** 可左右滑出動作按鈕的列表列（<li>）。 */
 export function SwipeRow({ start, end, children, className }: SwipeRowProps): ReactElement {
   const { openSide, offset, dragging, contentHandlers, triggerAndClose } = useSwipe({ start, end })
 

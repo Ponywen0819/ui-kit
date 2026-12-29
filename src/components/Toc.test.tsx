@@ -47,6 +47,10 @@ function openMobileToc() {
   return { details, links: [...mobileToc.querySelectorAll('a')] }
 }
 
+/**
+ * 點一下，回報元件有沒有 preventDefault。看完之後由 document 攔下預設動作：jsdom 真的會跳到 #hash，
+ * 而且是排在之後才發生，會污染下一個測試開頁時的 hash。
+ */
 function clickIsLeftToBrowser(link: Element, init: MouseEventInit): boolean {
   let handledByComponent = true
   const recordThenStopJsdomNavigation = (event: Event) => {

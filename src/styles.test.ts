@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readStyle } from '../test/styles.js'
 
+/** 找出「選擇器包含 selector」的所有規則內容，合併成一段字串 */
 function declarationsFor(source: string, selector: string): string {
   return [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(([, selectors]) => selectors.split(',').some((s) => s.trim().includes(selector)))

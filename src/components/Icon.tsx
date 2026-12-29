@@ -20,6 +20,7 @@ export type IconName = (typeof ICON_NAMES)[number]
 export interface IconProps {
   name: IconName
   size?: number
+  /** 有給時當作有意義的圖片（role="img"）；沒給時視為裝飾（aria-hidden） */
   label?: string
   className?: string
 }
@@ -59,6 +60,7 @@ const GLYPHS: Record<IconName, ReactElement> = {
   close: <path d="M6 6l12 12M18 6 6 18" />,
 }
 
+/** 簡單線條圖示：內嵌 SVG，顏色跟著 currentColor 走。 */
 export function Icon({ name, size = 24, label, className }: IconProps): ReactElement {
   const a11y = label
     ? ({ role: 'img', 'aria-label': label } as const)

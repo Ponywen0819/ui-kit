@@ -7,6 +7,7 @@ export type ToastTone = 'success' | 'warning' | 'danger'
 export interface ToastOptions {
   message: string
   tone?: ToastTone
+  /** 自動消失毫秒數，預設 2000；傳 0 表示不自動消失 */
   duration?: number
   position?: 'top' | 'bottom'
   action?: { label: string; onClick: () => void }
