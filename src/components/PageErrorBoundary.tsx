@@ -3,7 +3,7 @@ import { Button } from './Button.js'
 import { Notice } from './Notice.js'
 import { ReaderShell } from './ReaderShell.js'
 
-const CHUNK_FAILED = /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i
+const CHUNK_FAILED = /dynamically imported module|Importing a module script failed/i
 
 export function isChunkError(error: unknown): boolean {
   return error instanceof Error && CHUNK_FAILED.test(error.message)

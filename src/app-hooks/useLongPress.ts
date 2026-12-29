@@ -45,16 +45,16 @@ export function useLongPress(onLongPress: () => void, options: LongPressOptions 
 
   return {
     onPointerDown: (e) => {
-      if (e.button !== undefined && e.button > 0) return
+      if (e.button > 0) return
       fired.current = false
       clear()
-      start.current = { x: e.clientX ?? 0, y: e.clientY ?? 0 }
+      start.current = { x: e.clientX, y: e.clientY }
       timer.current = setTimeout(fire, delay)
     },
     onPointerMove: (e) => {
       if (!start.current) return
-      const dx = (e.clientX ?? 0) - start.current.x
-      const dy = (e.clientY ?? 0) - start.current.y
+      const dx = e.clientX - start.current.x
+      const dy = e.clientY - start.current.y
       if (Math.hypot(dx, dy) > moveTolerance) clear()
     },
     onPointerUp: clear,

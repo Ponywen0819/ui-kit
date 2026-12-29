@@ -3,6 +3,7 @@ import { ContentIdContext, CONTENT_ID, type AppLayout } from './content.js'
 import { PageErrorBoundary, type PageErrorLabels } from './PageErrorBoundary.js'
 import { SiteHeader, type PortalLink } from './SiteHeader.js'
 import { ThemeSelect } from './ThemeSelect.js'
+import { classNames } from '../internal/markup.js'
 
 export interface AppShellProps {
   portal?: PortalLink
@@ -39,7 +40,7 @@ export function AppShell({
 }: AppShellProps): ReactElement {
   const single = layout === 'single'
   const endNode = end === undefined ? <ThemeSelect /> : end
-  const skip = (e: MouseEvent) => {
+  const focusContent = (e: MouseEvent) => {
     const target = document.getElementById(contentId)
     if (!target) return
     e.preventDefault()
@@ -47,8 +48,8 @@ export function AppShell({
   }
   return (
     <ContentIdContext.Provider value={contentId}>
-      <div className={className ? `ui-app ${className}` : 'ui-app'} data-layout={layout}>
-        <a className="ui-skip-link" href={`#${contentId}`} onClick={skip}>
+      <div className={classNames('ui-app', className)} data-layout={layout}>
+        <a className="ui-skip-link" href={`#${contentId}`} onClick={focusContent}>
           {skipLinkLabel}
         </a>
         <SiteHeader portal={portal} brand={brand} nav={nav} navLabel={navLabel} end={endNode} />

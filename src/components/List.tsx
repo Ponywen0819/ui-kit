@@ -1,5 +1,6 @@
 import { createContext, useContext, type HTMLAttributes, type MouseEventHandler, type ReactElement, type ReactNode } from 'react'
 import { Icon } from './Icon.js'
+import { classNames } from '../internal/markup.js'
 
 export const InsideSwipeRowContext = createContext(false)
 
@@ -30,7 +31,7 @@ export function ListItem({
 }: ListItemProps): ReactElement {
   const inSwipe = useContext(InsideSwipeRowContext)
   const { className: mainClass, onClick: mainOnClick, ...restMain } = mainProps ?? {}
-  const combinedMainClass = ['ui-item-main', mainClass].filter(Boolean).join(' ')
+  const combinedMainClass = classNames('ui-item-main', mainClass)
 
   const mainContent = (
     <>
@@ -65,7 +66,7 @@ export function ListItem({
 
   const Root = inSwipe ? 'div' : 'li'
   return (
-    <Root className={['ui-item', className].filter(Boolean).join(' ')}>
+    <Root className={classNames('ui-item', className)}>
       {mainNode}
       {trailing != null && <div className="ui-item-trailing">{trailing}</div>}
     </Root>
@@ -78,5 +79,5 @@ export interface ListHeaderProps {
 }
 
 export function ListHeader({ children, className }: ListHeaderProps): ReactElement {
-  return <div className={['ui-list-header', className].filter(Boolean).join(' ')}>{children}</div>
+  return <div className={classNames('ui-list-header', className)}>{children}</div>
 }

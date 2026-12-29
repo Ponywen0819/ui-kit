@@ -4,18 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const repo = fileURLToPath(new URL('..', import.meta.url))
-const dir = mkdtempSync(join(tmpdir(), 'ui-kit-consumer-'))
-const run = (cmd, cwd = dir) => execSync(cmd, { cwd, stdio: 'inherit' })
-
-try {
-  run(`npm pack --ignore-scripts --pack-destination "${dir}"`, repo)
-  const tgz = readdirSync(dir).find((f) => f.endsWith('.tgz'))
-  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }))
-
-  writeFileSync(
-    join(dir, 'app.tsx'),
-    `import { createRef } from 'react'
+const APP_SOURCE = `import { createRef } from 'react'
 import {
   AppShell, Banner, Button, buttonClass, Loading, MobileToc, Notice, PageErrorBoundary, ReaderShell, ThemeSelect, Toc,
   TocList, isChunkError, isReaderWide, readTheme, setTheme, useDocumentTitle, useFetch, useSectionNav,
@@ -49,30 +38,62 @@ export function Page() {
     </AppShell>
   )
 }
-`,
-  )
-  writeFileSync(
-    join(dir, 'vite.config.ts'),
-    `import { defineConfig } from 'vite'
+`
+
+const VITE_CONFIG_SOURCE = `import { defineConfig } from 'vite'
 import { BAR_COLORS, PAGE_COLORS, themeInit, themeInitScript } from '@ponywen0819/ui-kit/vite'
 
 export default defineConfig({ plugins: [themeInit({ fileName: 'theme.js', barColors: BAR_COLORS })], define: { X: JSON.stringify(PAGE_COLORS.dark + themeInitScript()) } })
-`,
-  )
-  const tsconfig = (moduleResolution, module) =>
-    JSON.stringify({
-      compilerOptions: { strict: true, jsx: 'react-jsx', target: 'ES2022', lib: ['ES2022', 'DOM', 'DOM.Iterable'], module, moduleResolution, noEmit: true, skipLibCheck: false, types: ['node'] },
-      files: ['app.tsx', 'vite.config.ts'],
-    })
-  writeFileSync(join(dir, 'tsconfig.bundler.json'), tsconfig('Bundler', 'ESNext'))
-  writeFileSync(join(dir, 'tsconfig.node10.json'), JSON.stringify({ ...JSON.parse(tsconfig('Node10', 'ESNext')), files: ['app.tsx'] }))
+`
 
-  for (const react of ['18', '19']) {
-    console.log(`\n== React ${react} ==`)
-    run(`npm install --no-audit --no-fund --loglevel=error ./${tgz} react@${react} react-dom@${react} @types/react@${react} @types/react-dom@${react} vite@8 @types/node@22 typescript@5`)
-    run('npx tsc -p tsconfig.bundler.json')
-    run('npx tsc -p tsconfig.node10.json --ignoreDeprecations 5.0')
-  }
+const REACT_VERSIONS = ['18', '19']
+
+const repo = fileURLToPath(new URL('..', import.meta.url))
+const dir = mkdtempSync(join(tmpdir(), 'ui-kit-consumer-'))
+const run = (cmd, cwd = dir) => execSync(cmd, { cwd, stdio: 'inherit' })
+const write = (name, content) =>
+  writeFileSync(join(dir, name), typeof content === 'string' ? content : JSON.stringify(content))
+
+const tsconfig = (moduleResolution, files) => ({
+  compilerOptions: {
+    strict: true,
+    jsx: 'react-jsx',
+    target: 'ES2022',
+    lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+    module: 'ESNext',
+    moduleResolution,
+    noEmit: true,
+    skipLibCheck: false,
+    types: ['node'],
+  },
+  files,
+})
+
+function packTarball() {
+  run(`npm pack --ignore-scripts --pack-destination "${dir}"`, repo)
+  return readdirSync(dir).find((f) => f.endsWith('.tgz'))
+}
+
+function writeConsumerProject() {
+  write('package.json', { name: 'consumer', private: true, type: 'module' })
+  write('app.tsx', APP_SOURCE)
+  write('vite.config.ts', VITE_CONFIG_SOURCE)
+  write('tsconfig.bundler.json', tsconfig('Bundler', ['app.tsx', 'vite.config.ts']))
+  write('tsconfig.node10.json', tsconfig('Node10', ['app.tsx']))
+}
+
+function typecheckWithReact(version, tarball) {
+  console.log(`\n== React ${version} ==`)
+  const react = ['react', 'react-dom', '@types/react', '@types/react-dom'].map((name) => `${name}@${version}`).join(' ')
+  run(`npm install --no-audit --no-fund --loglevel=error ./${tarball} ${react} vite@8 @types/node@22 typescript@5`)
+  run('npx tsc -p tsconfig.bundler.json')
+  run('npx tsc -p tsconfig.node10.json --ignoreDeprecations 5.0')
+}
+
+try {
+  const tarball = packTarball()
+  writeConsumerProject()
+  for (const version of REACT_VERSIONS) typecheckWithReact(version, tarball)
   console.log('\nconsumer check: ok')
 } finally {
   rmSync(dir, { recursive: true, force: true })

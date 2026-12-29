@@ -1,4 +1,16 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { classNames } from '../internal/markup.js'
+import { rovingIndex, type RovingKeys } from '../internal/rovingIndex.js'
 
 export interface MenuItem {
   label: ReactNode
@@ -17,6 +29,22 @@ export interface MenuButtonProps {
   align?: 'start' | 'end'
 }
 
+type InitialFocus = 'first' | 'last'
+
+const MENU_KEYS: RovingKeys = { next: ['ArrowDown'], previous: ['ArrowUp'] }
+const OPENING_KEYS: Record<string, InitialFocus | undefined> = { ArrowDown: 'first', ArrowUp: 'last' }
+
+function useOutsidePress(ref: RefObject<HTMLElement | null>, active: boolean, onPress: () => void): void {
+  useEffect(() => {
+    if (!active) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) onPress()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [ref, active, onPress])
+}
+
 export function MenuButton({
   label,
   items,
@@ -26,79 +54,29 @@ export function MenuButton({
   title,
   align = 'start',
 }: MenuButtonProps): ReactElement {
-  const [open, setOpen] = useState(false)
+  const [openedAt, setOpenedAt] = useState<InitialFocus | null>(null)
   const menuId = useId()
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const itemsRef = useRef<(HTMLButtonElement | null)[]>([])
-  const pendingFocusRef = useRef<'first' | 'last' | null>(null)
+  const open = openedAt !== null
 
-  useEffect(() => {
-    if (!open) return
+  const close = useCallback(() => setOpenedAt(null), [])
+  useOutsidePress(wrapRef, open, close)
 
-    const pending = pendingFocusRef.current
-    pendingFocusRef.current = null
-    if (pending === 'last') {
-      itemsRef.current[items.length - 1]?.focus()
-    } else if (pending === 'first') {
-      itemsRef.current[0]?.focus()
-    }
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [open, items.length])
-
-  const openMenu = (target: 'first' | 'last') => {
-    pendingFocusRef.current = target
-    setOpen(true)
+  const closeAndRefocus = () => {
+    close()
+    triggerRef.current?.focus()
   }
 
-  const handleTriggerKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (open) return
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      openMenu('first')
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      openMenu('last')
-    }
-  }
-
-  const handleMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const count = items.length
-    if (count === 0) return
-
-    const activeIdx = itemsRef.current.findIndex((el) => el === document.activeElement)
-    const current = activeIdx >= 0 ? activeIdx : 0
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      itemsRef.current[(current + 1) % count]?.focus()
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      itemsRef.current[(current - 1 + count) % count]?.focus()
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      itemsRef.current[0]?.focus()
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      itemsRef.current[count - 1]?.focus()
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      setOpen(false)
-      triggerRef.current?.focus()
-    } else if (e.key === 'Tab') {
-      setOpen(false)
-    }
+  const handleTriggerKeyDown = (e: KeyboardEvent) => {
+    const initialFocus = OPENING_KEYS[e.key]
+    if (open || !initialFocus) return
+    e.preventDefault()
+    setOpenedAt(initialFocus)
   }
 
   return (
-    <div ref={wrapRef} className={['ui-menu-wrap', className].filter(Boolean).join(' ')}>
+    <div ref={wrapRef} className={classNames('ui-menu-wrap', className)}>
       <button
         ref={triggerRef}
         type="button"
@@ -107,45 +85,81 @@ export function MenuButton({
         aria-controls={open ? menuId : undefined}
         className={buttonClassName}
         title={title}
-        onClick={() => {
-          if (open) setOpen(false)
-          else openMenu('first')
-        }}
+        onClick={() => setOpenedAt(open ? null : 'first')}
         onKeyDown={handleTriggerKeyDown}
       >
         {children}
       </button>
       {open && (
-        <div
-          role="menu"
+        <MenuPopup
           id={menuId}
-          aria-label={label}
-          className={['ui-menu', `ui-menu-${align}`].join(' ')}
-          onKeyDown={handleMenuKeyDown}
-        >
-          {items.map((item, idx) => (
-            <button
-              key={idx}
-              ref={(el) => {
-                itemsRef.current[idx] = el
-              }}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              aria-keyshortcuts={item.shortcut}
-              className={['ui-menu-item', item.tone === 'danger' && 'ui-menu-item-danger'].filter(Boolean).join(' ')}
-              onClick={() => {
-                setOpen(false)
-                triggerRef.current?.focus()
-                item.onSelect()
-              }}
-            >
-              <span>{item.label}</span>
-              {item.shortcut && <kbd aria-hidden="true">{item.shortcut}</kbd>}
-            </button>
-          ))}
-        </div>
+          label={label}
+          items={items}
+          align={align}
+          initialFocus={openedAt}
+          onLeave={close}
+          onDismiss={closeAndRefocus}
+        />
       )}
+    </div>
+  )
+}
+
+interface MenuPopupProps extends Required<Pick<MenuButtonProps, 'label' | 'items' | 'align'>> {
+  id: string
+  initialFocus: InitialFocus
+  onLeave: () => void
+  onDismiss: () => void
+}
+
+function MenuPopup({ id, label, items, align, initialFocus, onLeave, onDismiss }: MenuPopupProps): ReactElement {
+  const itemsRef = useRef<(HTMLButtonElement | null)[]>([])
+
+  useEffect(() => {
+    itemsRef.current.at(initialFocus === 'first' ? 0 : -1)?.focus()
+  }, [initialFocus])
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Tab') return onLeave()
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      return onDismiss()
+    }
+    const focused = itemsRef.current.findIndex((el) => el === document.activeElement)
+    const next = rovingIndex(e.key, Math.max(0, focused), items.length, MENU_KEYS)
+    if (next === undefined) return
+    e.preventDefault()
+    itemsRef.current[next]?.focus()
+  }
+
+  return (
+    <div
+      role="menu"
+      id={id}
+      aria-label={label}
+      className={classNames('ui-menu', `ui-menu-${align}`)}
+      onKeyDown={handleKeyDown}
+    >
+      {items.map((item, idx) => (
+        <button
+          key={idx}
+          ref={(el) => {
+            itemsRef.current[idx] = el
+          }}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          aria-keyshortcuts={item.shortcut}
+          className={classNames('ui-menu-item', item.tone === 'danger' && 'ui-menu-item-danger')}
+          onClick={() => {
+            onDismiss()
+            item.onSelect()
+          }}
+        >
+          <span>{item.label}</span>
+          {item.shortcut && <kbd aria-hidden="true">{item.shortcut}</kbd>}
+        </button>
+      ))}
     </div>
   )
 }

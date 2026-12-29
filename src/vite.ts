@@ -1,5 +1,5 @@
 import type { HtmlTagDescriptor, Plugin } from 'vite'
-import { BAR_COLORS, themeInitScript, type ThemeScriptOptions } from './theme-script.js'
+import { BAR_COLORS, themeInitScript, type SchemeColors, type ThemeScriptOptions } from './theme-script.js'
 
 export { BAR_COLORS, PAGE_COLORS, DEFAULT_STORAGE_KEY, themeInitScript } from './theme-script.js'
 export type { SchemeColors, ThemeScriptOptions } from './theme-script.js'
@@ -9,10 +9,17 @@ export interface ThemeInitOptions extends ThemeScriptOptions {
   themeColorMeta?: boolean
 }
 
+function themeColorTags(colors: SchemeColors): HtmlTagDescriptor[] {
+  return (['light', 'dark'] as const).map((scheme) => ({
+    tag: 'meta',
+    attrs: { name: 'theme-color', media: `(prefers-color-scheme: ${scheme})`, content: colors[scheme] },
+    injectTo: 'head-prepend',
+  }))
+}
+
 export function themeInit(options: ThemeInitOptions = {}): Plugin {
   const fileName = (options.fileName ?? 'theme-init.js').replace(/^\/+/, '')
   const code = themeInitScript(options)
-  const bar = options.barColors ?? BAR_COLORS
   let base = '/'
   return {
     name: 'ui-kit:theme-init',
@@ -31,16 +38,8 @@ export function themeInit(options: ThemeInitOptions = {}): Plugin {
       this.emitFile({ type: 'asset', fileName, source: code })
     },
     transformIndexHtml() {
-      const tags: HtmlTagDescriptor[] = []
-      if (options.themeColorMeta !== false)
-        for (const scheme of ['light', 'dark'] as const)
-          tags.push({
-            tag: 'meta',
-            attrs: { name: 'theme-color', media: `(prefers-color-scheme: ${scheme})`, content: bar[scheme] },
-            injectTo: 'head-prepend',
-          })
-      tags.push({ tag: 'script', attrs: { src: base + fileName }, injectTo: 'head' })
-      return tags
+      const metaTags = options.themeColorMeta === false ? [] : themeColorTags(options.barColors ?? BAR_COLORS)
+      return [...metaTags, { tag: 'script', attrs: { src: base + fileName }, injectTo: 'head' }]
     },
   }
 }

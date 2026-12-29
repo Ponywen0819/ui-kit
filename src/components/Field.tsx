@@ -1,4 +1,5 @@
 import { useId, type ReactElement, type ReactNode } from 'react'
+import { classNames, hasContent } from '../internal/markup.js'
 
 export interface FieldControlProps {
   id: string
@@ -15,43 +16,43 @@ export interface FieldProps {
   className?: string
 }
 
+function controlProps(id: string, descriptionIds: (string | false)[], invalid: boolean): FieldControlProps {
+  const describedBy = descriptionIds.filter(Boolean).join(' ')
+  return {
+    id,
+    ...(describedBy && { 'aria-describedby': describedBy }),
+    ...(invalid && { 'aria-invalid': true }),
+  }
+}
+
 export function Field({ label, suffix, hint, error, children, className }: FieldProps): ReactElement {
   const id = useId()
-  const hasSuffix = suffix != null && suffix !== '' && typeof suffix !== 'boolean'
-  const hasHint = hint != null && hint !== '' && typeof hint !== 'boolean'
-  const hasError = error != null && error !== '' && typeof error !== 'boolean'
-  const suffixId = `${id}-suffix`
-  const hintId = `${id}-hint`
-  const errorId = `${id}-error`
-  const describedBy = [hasSuffix && suffixId, hasHint && hintId, hasError && errorId].filter(Boolean).join(' ') || undefined
-
-  const controlProps: FieldControlProps = {
-    id,
-    ...(describedBy ? { 'aria-describedby': describedBy } : {}),
-    ...(hasError ? { 'aria-invalid': true } : {}),
-  }
+  const suffixId = hasContent(suffix) && `${id}-suffix`
+  const hintId = hasContent(hint) && `${id}-hint`
+  const errorId = hasContent(error) && `${id}-error`
+  const control = children(controlProps(id, [suffixId, hintId, errorId], Boolean(errorId)))
 
   return (
-    <div className={['ui-field', hasError && 'ui-field-invalid', className].filter(Boolean).join(' ')}>
+    <div className={classNames('ui-field', errorId && 'ui-field-invalid', className)}>
       <label className="ui-field-label" htmlFor={id}>
         {label}
       </label>
-      {hasSuffix ? (
+      {suffixId ? (
         <div className="ui-field-control">
-          {children(controlProps)}
+          {control}
           <span className="ui-field-suffix" id={suffixId}>
             {suffix}
           </span>
         </div>
       ) : (
-        children(controlProps)
+        control
       )}
-      {hasHint && (
+      {hintId && (
         <div className="ui-field-hint" id={hintId}>
           {hint}
         </div>
       )}
-      {hasError && (
+      {errorId && (
         <div className="ui-field-error" id={errorId} role="alert">
           {error}
         </div>

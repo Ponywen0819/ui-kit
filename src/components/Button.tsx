@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
+import { classNames } from '../internal/markup.js'
 
 export type ButtonVariant = 'default' | 'primary' | 'warning' | 'danger'
 
@@ -13,23 +14,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function buttonClass(variant: ButtonVariant = 'default', extra?: string | ButtonClassOptions): string {
-  const variantClass = variant !== 'default' && `ui-btn-${variant}`
-  if (typeof extra === 'object' && extra !== null) {
-    return ['ui-btn', variantClass, extra.block && 'ui-btn-block', extra.className].filter(Boolean).join(' ')
-  }
-  return ['ui-btn', variantClass, extra].filter(Boolean).join(' ')
+  const { block, className }: ButtonClassOptions = typeof extra === 'string' ? { className: extra } : (extra ?? {})
+  return classNames('ui-btn', variant !== 'default' && `ui-btn-${variant}`, block && 'ui-btn-block', className)
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'default', block, className, type = 'button', ...rest },
+  { variant, block, className, type = 'button', ...rest },
   ref,
 ) {
-  return (
-    <button
-      ref={ref}
-      type={type}
-      className={buttonClass(variant, block ? { block, className } : className)}
-      {...rest}
-    />
-  )
+  return <button ref={ref} type={type} className={buttonClass(variant, { block, className })} {...rest} />
 })

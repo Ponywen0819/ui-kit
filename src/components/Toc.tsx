@@ -29,7 +29,7 @@ export function TocList({ groups, activeId, onLinkClick }: TocListProps): ReactE
             <a
               href={`#${item.id}`}
               title={item.title ?? (typeof item.label === 'string' ? item.label : undefined)}
-              aria-current={activeId !== undefined && item.id === activeId ? 'true' : undefined}
+              aria-current={item.id === activeId ? 'true' : undefined}
               onClick={onLinkClick(item.id)}
             >
               <span className="ui-toc-label">{item.label}</span>

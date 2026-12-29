@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { classNames } from '../internal/markup.js'
 
 export interface TabBarProps {
   label: string
@@ -8,7 +9,7 @@ export interface TabBarProps {
 
 export function TabBar({ label, children, className }: TabBarProps): ReactElement {
   return (
-    <nav className={['ui-tabbar', className].filter(Boolean).join(' ')} aria-label={label}>
+    <nav className={classNames('ui-tabbar', className)} aria-label={label}>
       {children}
     </nav>
   )
@@ -27,7 +28,7 @@ export const TabBarAction = forwardRef<HTMLButtonElement, TabBarActionProps>(fun
       ref={ref}
       type={type}
       aria-label={label}
-      className={['ui-tab-action', className].filter(Boolean).join(' ')}
+      className={classNames('ui-tab-action', className)}
       {...rest}
     >
       <span className="ui-tab-action-circle" aria-hidden="true">
@@ -50,9 +51,7 @@ export function AppFrame({ wide, header, sideNav, tabBar, children, className }:
   const top = wide && header != null
   return (
     <div
-      className={['ui-frame', wide ? 'ui-frame-wide' : 'ui-frame-tabs', top && 'ui-frame-top', className]
-        .filter(Boolean)
-        .join(' ')}
+      className={classNames('ui-frame', wide ? 'ui-frame-wide' : 'ui-frame-tabs', top && 'ui-frame-top', className)}
     >
       {wide ? (header ?? sideNav) : null}
       <main className="ui-frame-main">{children}</main>

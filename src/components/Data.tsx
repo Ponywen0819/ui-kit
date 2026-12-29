@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
+import { toPercent } from '../internal/markup.js'
 
 export interface TabsProps {
   label: string
@@ -19,13 +20,13 @@ export interface MeterProps {
 
 export function Meter({ value }: MeterProps): ReactElement {
   if (value == null || Number.isNaN(value)) return <>—</>
-  const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
+  const percent = toPercent(value)
   return (
     <span className="ui-meter">
       <span className="ui-meter-track" aria-hidden="true">
-        <span className="ui-meter-fill" style={{ width: `${pct}%` }} />
+        <span className="ui-meter-fill" style={{ width: `${percent}%` }} />
       </span>
-      <span className="ui-meter-text">{pct}%</span>
+      <span className="ui-meter-text">{percent}%</span>
     </span>
   )
 }

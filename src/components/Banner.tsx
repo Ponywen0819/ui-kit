@@ -1,4 +1,5 @@
 import { Children, type ReactElement, type ReactNode } from 'react'
+import { classNames } from '../internal/markup.js'
 
 export type BannerTone = 'info' | 'warn' | 'bad'
 
@@ -10,14 +11,11 @@ export interface BannerProps {
 }
 
 export function Banner({ tone = 'warn', live = false, className, children }: BannerProps): ReactElement | null {
-  const empty = Children.toArray(children).every((c) => c === '')
-  if (!live && empty) return null
-  const cls = `ui-banner ui-banner-${tone}${className ? ` ${className}` : ''}`
-  return live ? (
-    <div className={cls} role="status">
-      {empty ? null : children}
+  const isEmpty = Children.toArray(children).every((child) => child === '')
+  if (isEmpty && !live) return null
+  return (
+    <div className={classNames('ui-banner', `ui-banner-${tone}`, className)} role={live ? 'status' : undefined}>
+      {isEmpty ? null : children}
     </div>
-  ) : (
-    <div className={cls}>{children}</div>
   )
 }

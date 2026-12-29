@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { readTheme, setTheme, type Theme, type ThemeOptions } from '../theme.js'
+import { classNames } from '../internal/markup.js'
 
 export interface ThemeSelectProps extends ThemeOptions {
   label?: string
@@ -8,13 +9,14 @@ export interface ThemeSelectProps extends ThemeOptions {
   onChange?: (theme: Theme) => void
 }
 
+const THEMES: readonly Theme[] = ['auto', 'light', 'dark']
 const OPTION_LABELS: Record<Theme, string> = { auto: '自動', light: '淺色', dark: '深色' }
 
 export function ThemeSelect({ label = '配色', optionLabels = OPTION_LABELS, className, onChange, ...options }: ThemeSelectProps): ReactElement {
   const [theme, setCurrent] = useState<Theme>(readTheme)
   return (
     <select
-      className={className ? `ui-select ${className}` : 'ui-select'}
+      className={classNames('ui-select', className)}
       aria-label={label}
       value={theme}
       onChange={(e) => {
@@ -24,7 +26,7 @@ export function ThemeSelect({ label = '配色', optionLabels = OPTION_LABELS, cl
         onChange?.(next)
       }}
     >
-      {(['auto', 'light', 'dark'] as const).map((value) => (
+      {THEMES.map((value) => (
         <option key={value} value={value}>
           {optionLabels[value]}
         </option>
