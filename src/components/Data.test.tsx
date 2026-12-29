@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { Meter, Tabs } from './Data'
+import { Meter, Tabs } from '../index.js'
 
 describe('Meter', () => {
   it('百分比四捨五入，超出 0–1 夾住，沒有資料顯示 —', () => {

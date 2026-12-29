@@ -1,13 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { readTheme, setTheme } from './theme'
+import { afterEach, describe, expect, it } from 'vitest'
+import { addThemeColorMeta, blockStorage, resetTheme, root } from '../test/theme.js'
+import { readTheme, setTheme } from './index.js'
 
-const root = document.documentElement
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  localStorage.clear()
-  delete root.dataset.theme
-})
+afterEach(resetTheme)
 
 describe('setTheme', () => {
   it('light／dark：設 data-theme 並存進 localStorage', () => {
@@ -33,12 +28,8 @@ describe('setTheme', () => {
   })
 
   it('localStorage 不能用（丟例外）：不丟，這次照樣套用', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('blocked', 'SecurityError')
-    })
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
-      throw new DOMException('blocked', 'SecurityError')
-    })
+    blockStorage('setItem')
+    blockStorage('removeItem')
     expect(() => setTheme('dark')).not.toThrow()
     expect(root.dataset.theme).toBe('dark')
     expect(() => setTheme('auto')).not.toThrow()
@@ -61,18 +52,9 @@ describe('readTheme', () => {
 describe('狀態列顏色（theme-color）', () => {
   const metas = () => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.media, m.content])
   const addMetas = () => {
-    for (const [media, content] of [
-      ['(prefers-color-scheme: light)', '#f5f5f3'],
-      ['(prefers-color-scheme: dark)', '#151617'],
-    ]) {
-      const meta = document.createElement('meta')
-      meta.name = 'theme-color'
-      meta.media = media!
-      meta.content = content!
-      document.head.append(meta)
-    }
+    addThemeColorMeta({ media: '(prefers-color-scheme: light)', content: '#f5f5f3' })
+    addThemeColorMeta({ media: '(prefers-color-scheme: dark)', content: '#151617' })
   }
-  afterEach(() => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove()))
 
   it('選固定的主題：兩個都換成那一色；自動：各自回到依系統的顏色', () => {
     addMetas()

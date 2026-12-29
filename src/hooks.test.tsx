@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { useDocumentTitle, useFetch } from './hooks'
+import { useDocumentTitle, useFetch } from './index.js'
 
 function deferred<T>() {
   let resolve!: (v: T) => void
