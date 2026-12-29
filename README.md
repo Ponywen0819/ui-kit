@@ -238,6 +238,7 @@ CSS 斷點寫死在樣式裡：768px（平板）、1024px（桌機，標頭開�
 ```sh
 npm install
 npm run check   # lint、typecheck、test、build，再把 tarball 裝進 React 18／19 的空專案做型別檢查（要連網）
+npm run test:gestures   # 在 Chrome 用真的觸控事件測滑動列、Sheet、下拉更新（要先裝好 Chrome）
 ```
 
 ### 邊改 kit 邊在別的專案試
