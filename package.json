@@ -45,6 +45,7 @@
     "lint": "oxlint --deny-warnings",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:consumer",
     "prepack": "npm run build",
+    "test:gestures": "playwright test",
     "test:consumer": "node scripts/consumer-check.mjs"
   },
   "peerDependencies": {
@@ -57,6 +58,7 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
